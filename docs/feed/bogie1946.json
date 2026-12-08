@@ -2,6 +2,19 @@
  "user": "bogie1946",
  "items": [
   {
+   "guid": "letterboxd-watch-1621509956",
+   "title": "You Can See Everything",
+   "year": 2026,
+   "watched": "2026-12-08",
+   "logged": "2026-12-08",
+   "rating": 2.5,
+   "rewatch": false,
+   "liked": false,
+   "tmdb": 1765072,
+   "review": "",
+   "link": "https://letterboxd.com/bogie1946/film/you-can-see-everything/"
+  },
+  {
    "guid": "letterboxd-watch-1591296958",
    "title": "Cria!",
    "year": 1976,
