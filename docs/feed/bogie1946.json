@@ -2,6 +2,19 @@
  "user": "bogie1946",
  "items": [
   {
+   "guid": "letterboxd-watch-1630842386",
+   "title": "Night of the Juggler",
+   "year": 1980,
+   "watched": "2026-12-15",
+   "logged": "2026-12-14",
+   "rating": 4,
+   "rewatch": false,
+   "liked": true,
+   "tmdb": 44686,
+   "review": "",
+   "link": "https://letterboxd.com/bogie1946/film/night-of-the-juggler/"
+  },
+  {
    "guid": "letterboxd-watch-1621509956",
    "title": "You Can See Everything",
    "year": 2026,
