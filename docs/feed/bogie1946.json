@@ -2,6 +2,19 @@
  "user": "bogie1946",
  "items": [
   {
+   "guid": "letterboxd-watch-1631938254",
+   "title": "Pale Rider",
+   "year": 1985,
+   "watched": "2026-12-15",
+   "logged": "2026-12-15",
+   "rating": 3.5,
+   "rewatch": false,
+   "liked": true,
+   "tmdb": 8879,
+   "review": "",
+   "link": "https://letterboxd.com/bogie1946/film/pale-rider/"
+  },
+  {
    "guid": "letterboxd-watch-1630842386",
    "title": "Night of the Juggler",
    "year": 1980,
