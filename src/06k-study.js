@@ -559,7 +559,7 @@ function threadStudy(B, within, most = 6) {
 }
 
 /* ----- habits, and what they say ----- */
-function habitStudy(B) {
+function streakAndMultiDay(entries) { const out = []; if (!entries || !entries.length) return out; const byDay = new Map(); for (const e of entries) { if (!e || !e.date) continue; let list = byDay.get(e.date); if (!list) { list = []; byDay.set(e.date, list); } list.push(e); } const dates = [...byDay.keys()].sort(); if (dates.length >= 3) { let bestLen = 1, bestEnd = dates[0], curLen = 1, prevIdx = dayIndex(dates[0]); for (let i = 1; i < dates.length; i++) { const idx = dayIndex(dates[i]); curLen = idx === prevIdx + 1 ? curLen + 1 : 1; if (curLen > bestLen || (curLen === bestLen && dates[i] > bestEnd)) { bestLen = curLen; bestEnd = dates[i]; } prevIdx = idx; } if (bestLen >= 3) { const end = bestEnd, start = isoOfDay(dayIndex(end) - bestLen + 1), streakSet = new Set(); for (let d = dayIndex(start); d <= dayIndex(end); d++) streakSet.add(isoOfDay(d)); const filmCount = entries.filter((e) => streakSet.has(e.date)).length; out.push({ big: "Longest streak", z: 2.2, text: `${bestLen} days in a row (${dateSpan(start, end)}): ${plural(filmCount, "film")} watched across the stretch.`, to: () => DR.streak({ streak: { days: bestLen, end }, entries }) }); } } const multis = []; for (const [iso, list] of byDay) { if (list.length >= 2) { const rated = list.filter((e) => e.rating != null && e.rating > 0), avgR = rated.length >= 2 ? avg(rated.map((e) => e.rating)) : null; multis.push({ iso, list, count: list.length, ratedCount: rated.length, avgR }); } } if (multis.length >= 1) { const withTwoRated = multis.filter((m) => m.ratedCount >= 2), pool = withTwoRated.length ? withTwoRated : multis; pool.sort((a, b) => (withTwoRated.length && b.avgR !== a.avgR ? b.avgR - a.avgR : 0) || b.count - a.count || b.iso.localeCompare(a.iso)); const best = pool[0], titles = best.list.slice(0, 3).map((e) => (e.film && e.film.name) || e.name || e.title).filter(Boolean), titleStr = titles.length ? `: ${titles.join(", ")}${best.list.length > 3 ? ` and ${best.list.length - 3} more` : ""}` : "", avgStr = best.avgR != null ? `, averaging ${best.avgR.toFixed(2)}★` : ""; out.push({ big: "Double features", z: 2.1, text: `${plural(multis.length, "multi-film day")}. Best day: ${fmtDate(best.iso)} (${plural(best.count, "film")}${avgStr})${titleStr}.`, to: () => DR.day(entries, best.iso) }); } return out; } function habitStudy(B) {
   const out = [], E = B.E, xs = B.xs, fmtC = (v) => crowdScore(B.crowdKey in CROWDS ? B.crowdKey : "tmdb", v);
   if (E.length < 20) return out;
   const isWe = (d) => weekdayOf(d) >= 5;
@@ -698,7 +698,7 @@ function habitStudy(B) {
         (up.length + down.length ? `; when it moves, it goes ${up.length >= down.length ? `up ${up.length} times for every ${Math.max(1, down.length)} down` : `down ${down.length} times for every ${Math.max(1, up.length)} up`}.` : ".") });
     }
   }
-  return out.sort((a, b) => b.z - a.z);
+  out.push(...streakAndMultiDay(E)); return out.sort((a, b) => b.z - a.z);
 }
 
 /* ----- against the crowd (shown with the stats, for all time or a year) ----- */
@@ -1040,7 +1040,7 @@ function computeYearStudy(lib, metaOf, crowdKey, Y, S = computeStudy(lib, metaOf
     for (let i = 1; i < dates.length; i++) { const g = dayIndex(dates[i]) - dayIndex(dates[i - 1]) - 1; if (g >= 10 && (!gap || g > gap.g)) gap = { g, a: dates[i - 1], b: dates[i] }; }
     if (gap) { const es = EY.filter((e) => e.date === gap.a || e.date === gap.b);
       out.push({ big: "Longest break", text: `Your longest break in ${Y} ran ${plural(gap.g, "day")}, from ${fmtDate(isoOfDay(dayIndex(gap.a) + 1))} to ${fmtDate(isoOfDay(dayIndex(gap.b) - 1))}.`, to: ents("Either side of the break", es, { order: "asc" }) }); }
-    // nothing changed: say so, with the numbers
+    out.push(...streakAndMultiDay(EY)); // nothing changed: say so, with the numbers
     if (!out.length && EY.length >= 15 && EO.length >= 30) {
       const share = (es, f) => es.filter(f).length / es.length, we = (e) => weekdayOf(e.date) >= 5, re = (e) => e.rewatch;
       out.push({ big: "Your usual rhythm", text: `${Y} kept your usual rhythm: ${pc(share(EY, we))}% of its diary at weekends (${pc(share(EO, we))}% ${other}) and ${pc(share(EY, re))}% rewatches (${pc(share(EO, re))}%).`,
