@@ -111,7 +111,7 @@ function renderWelcome() {
   $("#notice-text").innerHTML = (LOAD_ERROR ? `<p><strong>Your saved diary couldn't be read</strong> (${esc(LOAD_ERROR)}). Import your export again.</p>` : store.failed
     ? `<p><strong>This browser's saved data couldn't be opened just now</strong>, so your diary isn't showing. Close the page and open it again; if it still isn't there, import your export or a backup file again.</p>` : "") +
     `<ol class="steps"><li>On <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">letterboxd.com → Settings → Data</a>, choose <em>Export your data</em>.</li>
-    <li>Import the ZIP here.</li></ol>`;
+    <li>Import the ZIP here.</li></ol><p class="try-example">No export handy? <a href="?example">Try an example diary</a></p>`;
   $("#btn-import-2").classList.add("primary");
   $("#btn-import-2").textContent = "Import export";
   $("#backup").hidden = true;
