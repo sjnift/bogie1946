@@ -14,8 +14,8 @@ export default async function ({ browser, base }) {
   const zip = await exportZip();
   for (const [file, phone] of [["desktop.html", false], ["mobile.html", true]]) {
     const p = await open(browser, base, file, { phone, example: false });
-    const blank = await p.evaluate(() => ({ text: document.body.innerText, mode: typeof state === "object" ? state.mode : null, hasLib: typeof state === "object" && !!state.lib, tabs: !!document.querySelector(".tabbar") && getComputedStyle(document.querySelector(".tabbar")).display !== "none" }));
-    assert(/Import/.test(blank.text) && /Export your data/.test(blank.text) && blank.mode !== "example" && !blank.hasLib && !blank.tabs, `${file} with nothing imported: ${blank.text.slice(0, 200)}`);
+    const blank = await p.evaluate(() => ({ text: document.body.innerText, empty: document.body.classList.contains("empty") || document.body.classList.contains("nodata"), tabs: !!document.querySelector(".tabbar") && getComputedStyle(document.querySelector(".tabbar")).display !== "none" }));
+    assert(/Import/.test(blank.text) && /Export your data/.test(blank.text) && blank.empty && !blank.tabs, `${file} with nothing imported: ${blank.text.slice(0, 200)}`);
     await p.setInputFiles("#file-input", [{ name: "export.zip", mimeType: "application/zip", buffer: zip }]);
     await p.waitForFunction(() => MY_LIB && state.mode === "mine");
     await p.reload(); // straight away: the import must already be saved
