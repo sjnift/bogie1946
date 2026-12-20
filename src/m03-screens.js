@@ -219,10 +219,10 @@ function welcomeScreen() {
     ${why}<div class="card glow notice"><p class="title">Import your diary</p>
       <ol class="steps"><li>On <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">letterboxd.com</a>, open Settings → Data and choose Export your data.</li>
         <li>Import the ZIP here.</li></ol>
-      <button class="btn green block" type="button" data-act="import">${ICON.upload}Import export</button>
+      <button class="btn green block" type="button" data-act="import">${ICON.upload}Import export</button><p class="note try-example">No export handy? <a href="?example">Try an example diary</a></p>
       ${state.importError ? `<p class="status err" role="alert">${esc(state.importError)}</p>` : ""}</div><div data-sitebox="open">${siteBox("open")}</div>
     ${IN_VIEWER ? `<p class="note">This Claude version keeps its own copy of an import. Your saved diary is on the website, <a href="https://sjnift.github.io/bogie1946/" target="_blank" rel="noopener">sjnift.github.io/bogie1946</a>.</p>` : ""}
-    <div class="foot"><p class="stamp">Updated ${builtText()}</p></div>`;
+    <div class="foot"><p class="stamp">Updated ${builtText()}${IN_VIEWER ? "" : ' · <a href="desktop.html">Desktop version</a>'}</p></div>`;
 }
 // The header frosts over once the screen scrolls under it.
 function updateTop() { $("#top").classList.toggle("solid", window.scrollY > 12); }
