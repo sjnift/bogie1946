@@ -52,7 +52,7 @@ function withFeed(rows, feed) {
   const watched = new Set(out.watched.map(t)), rated = new Set(out.ratings.map(t)), liked = new Set(out.likes.map(t));
   const reviewed = new Set(out.reviews.map((r) => `${t(r)}|${r["Watched Date"] || r.Date}`));
   const added = [];
-  for (const x of [...feed.items].sort((a, b) => a.watched.localeCompare(b.watched))) {
+  for (const x of [...feed.items].reverse().sort((a, b) => a.watched.localeCompare(b.watched))) {
     const title = spelled.get(titleKey(x.title, x.year)) || unescapeText(x.title);
     const base = { Name: title, Year: x.year ? String(x.year) : "" }, fk = k(base), tk = t(base);
     if (x.tmdb) KNOWN_IDS[fk] = x.tmdb;
