@@ -2,6 +2,19 @@
  "user": "bogie1946",
  "items": [
   {
+   "guid": "letterboxd-watch-1647096828",
+   "title": "The Hateful Eight",
+   "year": 2015,
+   "watched": "2026-12-23",
+   "logged": "2026-12-22",
+   "rating": 3.5,
+   "rewatch": false,
+   "liked": false,
+   "tmdb": 273248,
+   "review": "",
+   "link": "https://letterboxd.com/bogie1946/film/the-hateful-eight/"
+  },
+  {
    "guid": "letterboxd-watch-1644762696",
    "title": "Ray Gunn",
    "year": 2026,
