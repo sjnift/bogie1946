@@ -32,7 +32,7 @@ async function importFiles(files) {
     err.textContent = (e && e.message) || "Couldn't read that file. Import the ZIP from Letterboxd → Settings → Data.";
     err.hidden = false;
   } finally {
-    btn.disabled = false; btn.textContent = "Import Letterboxd export";
+    btn.disabled = false; btn.textContent = "Import Letterboxd ZIP";
     again.disabled = false; again.textContent = "Import a newer export";
   }
 }
@@ -53,7 +53,7 @@ function bind() {
   document.addEventListener("click", (e) => { if (e.target.closest('[data-goto="settings"]')) goSettings(); });
   fileInput.addEventListener("change", () => { const files = [...fileInput.files]; fileInput.value = ""; if (files.length) importFiles(files); });
   $("#btn-log").addEventListener("click", () => openDrill(D.log())); // logging a film here (06u-log)
-  $("#btn-insights").addEventListener("click", () => { state.page = state.page === "insights" ? "stats" : "insights"; saveView(); render(); window.scrollTo(0, 0); });
+  $("#btn-stats")?.addEventListener("click", () => { closePanelThen(() => { state.page = "stats"; saveView(); render(); window.scrollTo(0, 0); }); }); $("#btn-diary")?.addEventListener("click", () => { const base = state.mode === "mine" && MY_LIB ? MY_LIB : EXAMPLE_LIB; if (base && base.entries.length) openDrillPage(DR.diary(computeStats(base, metaOf, "all"))); }); document.addEventListener("click", (e) => { const j = e.target.closest("[data-jump]"); if (j) document.getElementById(j.dataset.jump)?.scrollIntoView({ behavior: "smooth" }); }); $("#btn-insights").addEventListener("click", () => { state.page = state.page === "insights" ? "stats" : "insights"; saveView(); render(); window.scrollTo(0, 0); });
   $("#btn-foryou").addEventListener("click", () => { state.page = state.page === "foryou" ? "stats" : "foryou"; render(); window.scrollTo(0, 0); });
   $("#foryou").addEventListener("click", (e) => {
     const t = e.target.closest("[data-fy],[data-fyshow]"); if (!t) return;
