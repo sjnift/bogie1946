@@ -44,15 +44,15 @@ function render() {
   for (const sel of ["#tiles", "#lookup-mini", "#ios-tip", "#glance", "#sections", "#jump", ".scopes-row", "#scope-filter"]) $(sel).hidden = page !== "stats";
   $("#settings").hidden = page !== "settings";
   $("footer").hidden = page === "settings"; // Settings ends with its own About
-  $("#btn-settings span").textContent = page === "settings" ? "Back to stats" : "Settings";
+  $("#btn-settings span").textContent = "Settings";
   $("#insights").hidden = page !== "insights";
   $("#compare").hidden = page !== "compare";
   $("#foryou").hidden = page !== "foryou";
-  $("#btn-foryou span").textContent = page === "foryou" ? "Back to stats" : "For you";
+  $("#btn-foryou span").textContent = "For you";
   $("#btn-log").hidden = !canLog(); // logging a film here (06u-log)
   $("#drillpage").hidden = page !== "drill";
-  $("#btn-insights").textContent = page === "insights" ? "Back to stats" : "Insights";
-  $("#btn-compare").textContent = page === "compare" ? "Back to stats" : "Compare";
+  $("#btn-insights").textContent = "Insights";
+  $("#btn-compare").textContent = "Compare"; if ($("#site-open") && page !== "stats") $("#site-open").hidden = true; for (const [sel, on] of Object.entries({ "#btn-stats": page === "stats", "#btn-diary": page === "drill" && state.drill && state.drill.kind === "diary", "#btn-insights": page === "insights", "#btn-compare": page === "compare", "#btn-foryou": page === "foryou", "#btn-settings": page === "settings" })) { const el = $(sel); if (!el) continue; el.classList.toggle("active", !!on); if (on) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current"); }
   $("#backup").hidden = IN_VIEWER || !MY_LIB;
   // with a diary in, importing again is a Settings thing (the gold button stood out on every page, Nov 2026)
   document.body.classList.toggle("has-diary", !!MY_LIB);
@@ -113,16 +113,16 @@ function renderWelcome() {
     `<ol class="steps"><li>On <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">letterboxd.com → Settings → Data</a>, choose <em>Export your data</em>.</li>
     <li>Import the ZIP here.</li></ol><p class="try-example">No export handy? <a href="?example">Try an example diary</a></p>`;
   $("#btn-import-2").classList.add("primary");
-  $("#btn-import-2").textContent = "Import export";
+  $("#btn-import-2").textContent = "Import Letterboxd ZIP";
   $("#backup").hidden = true;
   for (const sel of ["#insights", "#compare", "#drillpage"]) $(sel).hidden = true;
 }
 function renderHero(s, years) {
   const lib = state.lib, ex = state.mode === "example";
-  $("#example-notice").hidden = !ex;
+  $("#example-notice").hidden = !ex || state.page !== "stats";
   if (ex) $("#notice-text").innerHTML = `<p><strong>This is a made-up example diary.</strong> To see your own stats, import your Letterboxd export (Letterboxd → Settings → Data → Export your data).</p>`;
   $("#btn-import-2").classList.remove("primary");
-  $("#btn-import-2").textContent = "Import export";
+  $("#btn-import-2").textContent = "Import Letterboxd ZIP";
   const who = ex ? "Example diary" : lib.profile.username ? `@${lib.profile.username}` : "Your diary";
   const since = !ex && lib.profile.joined ? ` · member since ${MONTHS[+lib.profile.joined.slice(5, 7) - 1]} ${lib.profile.joined.slice(0, 4)}` : "";
   $("#hero-eyebrow").textContent = who + since;
@@ -181,7 +181,7 @@ function renderSettings() {
     : "Nothing imported yet: this is the example diary.";
   const made = lib ? exportLine(store.get(KEYS.rows, null)) : "";
   $("#set-export-date").textContent = made; $("#set-export-date").hidden = !made;
-  $("#set-site").hidden = !SITE_ON;
+  $("#set-site").hidden = !SITE_ON; const b3 = $("#btn-import-3"); if (b3) b3.textContent = lib ? "Import a newer export" : "Import Letterboxd ZIP";
   renderLookup();
   siteRedraw();
 }
