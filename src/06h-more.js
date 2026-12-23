@@ -306,7 +306,7 @@ function searchResultsHtml(d) {
     group("Genres and places", cats.map((c) => nameRowHtml({ name: c.name, films: c.films, note: `${{ g: "Genre", k: "Country", l: "Language" }[c.field]} · ${filmsSub(c.films)}` }, {})).join(""));
 }
 const searchBodyHtml = (d) => `<div class="search-box"><label class="sr-only" for="search-q">Search your diary</label>
-  <input id="search-q" type="search" autocomplete="off" spellcheck="false" placeholder="Films, people, genres…" value="${esc(d.q || "")}"></div>
+  <input id="search-q" type="search" autocomplete="off" spellcheck="false" placeholder="Films, people, genres…" value="${esc(d.q || "")}"><button class="search-clear" id="search-clear" type="button" aria-label="Clear search"${d.q ? "" : " hidden"}>×</button></div>
   <div id="search-results">${searchResultsHtml(d)}</div>`;
 
 /* ---------- on this day ---------- */
