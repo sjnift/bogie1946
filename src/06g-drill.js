@@ -46,7 +46,7 @@ const lbUrl = (f) => /^https?:\/\//.test(f.uri || "") ? f.uri : `https://letterb
 /* ----- ready-made drills for the stats both layouts show ----- */
 const DR = {
   films: (s, title) => D.films(title || (s.scope === "all" ? "All films" : `Films of ${s.scope}`), filmsSub(s.films), s.films, { scope: s.scope, sort: "watched" }),
-  diary: (s) => D.entries(s.scope === "all" ? "Your diary" : `Diary of ${s.scope}`, entriesSub(s.entries), s.entries),
+  diary: (s) => { const dated = new Set(s.entries.map((e) => e.film)).size, undated = s.films.length - dated; return D.entries(s.scope === "all" ? "Your diary" : `Diary of ${s.scope}`, entriesSub(s.entries, undated > 0 ? `${fmtN(undated)} watched without a diary date` : ""), s.entries); },
   rated: (s) => D.films("Rated films", filmsSub(s.films.filter((f) => f.rating)), s.films.filter((f) => f.rating), { scope: s.scope }),
   liked: (s) => D.films("Liked films", filmsSub(s.films.filter((f) => f.liked)), s.films.filter((f) => f.liked), { scope: s.scope }),
   rewatches: (s) => { const es = s.entries.filter((e) => e.rewatch); return D.entries("Rewatches", entriesSub(es, `${s.entries.length ? Math.round(es.length / s.entries.length * 100) : 0}% of the diary`), es); },
