@@ -75,7 +75,7 @@ function bind() {
 
   document.addEventListener("click", (e) => { const c = e.target.closest("[data-copycheck]"); if (c) copyDataCheck(c); });
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-expand],[data-reimport],[data-insyear],#btn-add-friend,[data-cmp],[data-unfriend],[data-lb],[data-crowd],[data-scope],[data-tab],[data-more],[data-less],[data-list],[data-close],[data-dback],[data-drillpage],[data-drillback],[data-drillmore],[data-fix],[data-fixsave],[data-fixcancel],[data-wn],#btn-search,#btn-backup,[data-sharego],#btn-tmdb,#btn-change-key,#btn-omdb,#btn-change-omdb,#btn-claude,#btn-claude-retry,#btn-stop");
+    const t = e.target.closest("[data-expand],[data-reimport],[data-insyear],#btn-add-friend,[data-cmp],[data-unfriend],[data-lb],[data-crowd],[data-scope],[data-tab],[data-more],[data-less],[data-list],[data-close],[data-dback],[data-drillpage],[data-drillback],[data-drillmore],[data-fix],[data-fixsave],[data-fixcancel],[data-wn],#btn-search,#search-clear,#btn-backup,[data-sharego],#btn-tmdb,#btn-change-key,#btn-omdb,#btn-change-omdb,#btn-claude,#btn-claude-retry,#btn-stop");
     if (!t) return;
     if (t.hasAttribute("data-expand")) {
       const text = t.previousElementSibling, open = text.classList.toggle("clamp") === false;
@@ -111,7 +111,7 @@ function bind() {
     else if (t.dataset.fixsave) runFix(t.dataset.fixsave, repaintDrill);
     else if (t.hasAttribute("data-fixcancel")) { FIXING = null; repaintDrill(); }
     else if (t.dataset.wn) { state.wn = t.dataset.wn; renderSections(STATS); $(`[data-wn="${t.dataset.wn}"]`)?.focus(); }
-    else if (t.id === "btn-search") openSearch();
+    else if (t.id === "btn-search") openSearch(); else if (t.id === "search-clear") { const inp = $("#search-q"), d = DSTACK[DSTACK.length - 1]; if (inp) { inp.value = ""; inp.focus(); } t.hidden = true; if (d && d.kind === "search") { d.q = ""; $("#search-results").innerHTML = inPanel(() => searchResultsHtml(d)); } }
     else if (t.dataset.sharego) shareGo(t.dataset.sharego);
     else if (t.id === "btn-backup") downloadBackup($("#backup-keys")?.checked);
     else if (t.id === "btn-tmdb") startTmdb(MY_LIB);
@@ -125,7 +125,7 @@ function bind() {
   document.addEventListener("input", (e) => {
     if (e.target.id === "search-q") {
       const d = DSTACK[DSTACK.length - 1];
-      if (d && d.kind === "search") { d.q = e.target.value; $("#search-results").innerHTML = inPanel(() => searchResultsHtml(d)); }
+      const clr = $("#search-clear"); if (clr) clr.hidden = !e.target.value; if (d && d.kind === "search") { d.q = e.target.value; $("#search-results").innerHTML = inPanel(() => searchResultsHtml(d)); }
       return;
     }
     if (e.target.id !== "review-search") return;
