@@ -52,7 +52,7 @@ function render() {
   $("#btn-log").hidden = !canLog(); // logging a film here (06u-log)
   $("#drillpage").hidden = page !== "drill";
   $("#btn-insights").textContent = "Insights";
-  $("#btn-compare").textContent = "Compare"; if ($("#site-open") && page !== "stats") $("#site-open").hidden = true; for (const [sel, on] of Object.entries({ "#btn-stats": page === "stats", "#btn-diary": page === "drill" && state.drill && state.drill.kind === "diary", "#btn-insights": page === "insights", "#btn-compare": page === "compare", "#btn-foryou": page === "foryou", "#btn-settings": page === "settings" })) { const el = $(sel); if (!el) continue; el.classList.toggle("active", !!on); if (on) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current"); }
+  $("#btn-compare").textContent = "Compare"; if ($("#site-open") && page !== "stats" && page !== "settings") $("#site-open").hidden = true; for (const [sel, on] of Object.entries({ "#btn-stats": page === "stats", "#btn-diary": page === "drill" && state.drill && state.drill.kind === "diary", "#btn-insights": page === "insights", "#btn-compare": page === "compare", "#btn-foryou": page === "foryou", "#btn-settings": page === "settings" })) { const el = $(sel); if (!el) continue; el.classList.toggle("active", !!on); if (on) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current"); }
   $("#backup").hidden = IN_VIEWER || !MY_LIB;
   // with a diary in, importing again is a Settings thing (the gold button stood out on every page, Nov 2026)
   document.body.classList.toggle("has-diary", !!MY_LIB);
