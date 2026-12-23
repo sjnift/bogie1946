@@ -332,7 +332,7 @@ async function fyStart(lib, redraw) {
 function fyBodyHtml(lib, phone) {
   const st = fyState(lib);
   if (st === "viewer") return `<div class="empty">For you reads films from TMDB, which this version inside Claude can't reach. Open it on the website.</div>`;
-  if (st === "nodiary") return `<div class="empty">Import your Letterboxd export first.</div>`;
+  if (st === "nodiary") return `<div class="empty"><p>Import your Letterboxd ZIP first to get personalized picks.</p><button class="btn primary small" type="button" ${phone ? 'data-act="import"' : 'data-reimport="1"'}>Import Letterboxd ZIP</button></div>`;
   if (st === "few") return `<div class="empty">This needs at least ${FY_MIN_RATED} rated films with cast &amp; crew details. ${phone ? "" : `Look them up in <button class="linkish" type="button" data-goto="settings">Settings</button>.`}</div>`;
   if (st === "wait") return `<p class="fy-small" role="status">Getting ready…</p>`;
   if (st === "nokey") return `<div class="empty">This reads films from TMDB, so it needs a TMDB key: add one in Settings.</div>`;
