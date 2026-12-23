@@ -1115,4 +1115,12 @@ body.empty #settings, body.empty .foot-settings, body.has-diary #btn-import, bod
   .dtable, .dtable.rw { --dt: 50px 34px minmax(0, 1fr) 88px 30px; }
   .dt-head span:nth-child(4), .dt-head span:last-child, .dtable.rw .dt-head span:nth-child(7), .dt-y, .dt-w, .dt-v { display: none; }
 }
+/* navigation and preview polish */
+  .actions .btn.active, .actions .btn[aria-current="page"] { border-color: var(--gold); color: var(--gold-ink); background: color-mix(in srgb, var(--gold) 12%, var(--surface)); }
+.ins-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+.search-box { display: flex; align-items: center; }
+.search-box input { flex: 1 1 auto; min-width: 0; padding-right: 36px; }
+.search-clear { position: absolute; right: 4px; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 4px 8px; }
+.search-clear:hover { color: var(--ink); }
+.empty .btn { margin-top: 12px; }
 </style>
