@@ -2,6 +2,19 @@
  "user": "bogie1946",
  "items": [
   {
+   "guid": "letterboxd-watch-1649151336",
+   "title": "High Plains Drifter",
+   "year": 1973,
+   "watched": "2026-12-24",
+   "logged": "2026-12-23",
+   "rating": 2.5,
+   "rewatch": false,
+   "liked": false,
+   "tmdb": 11901,
+   "review": "",
+   "link": "https://letterboxd.com/bogie1946/film/high-plains-drifter/"
+  },
+  {
    "guid": "letterboxd-watch-1647096828",
    "title": "The Hateful Eight",
    "year": 2015,
