@@ -2,6 +2,19 @@
  "user": "bogie1946",
  "items": [
   {
+   "guid": "letterboxd-watch-1651268186",
+   "title": "Dune: Part Three",
+   "year": 2026,
+   "watched": "2026-12-24",
+   "logged": "2026-12-24",
+   "rating": 3,
+   "rewatch": false,
+   "liked": false,
+   "tmdb": 1170608,
+   "review": "",
+   "link": "https://letterboxd.com/bogie1946/film/dune-part-three/"
+  },
+  {
    "guid": "letterboxd-watch-1649151336",
    "title": "High Plains Drifter",
    "year": 1973,
