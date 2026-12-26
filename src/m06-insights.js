@@ -2,8 +2,8 @@
 /* ---------- phone: Insights, a study of the diary (worked out in 06k-study.js). The year chips pick all years or
    one; the tabs under them pick a section. ---------- */
 // Back in time (06r-asof) is the second tab, for all years and for a year (moved from Stats › People, 5 Nov 2026)
-const INS_TABS = [["overview", "In short"], ["asof", "Back in time"], ["chapters", "Chapters"], ["months", "Months"], ["studios", "Studios"], ["taste", "Taste"], ["ratings", "Ratings"], ["threads", "Threads"], ["habits", "Habits"]];
-const YEAR_TABS = [["overview", "In short"], ["asof", "Back in time"], ["apart", "Stood out"], ["studios", "Studios"], ["ratings", "Ratings"], ["threads", "Threads"], ["habits", "Habits"]];
+const INS_TABS = [["overview", "In short"], ["asof", "Back in time"], ["chapters", "Chapters"], ["months", "Months"], ["studios", "Studios"], ["taste", "Taste"], ["people", "People"], ["ratings", "Ratings"], ["threads", "Threads"], ["habits", "Habits"]];
+const YEAR_TABS = [["overview", "In short"], ["asof", "Back in time"], ["apart", "Stood out"], ["studios", "Studios"], ["people", "People"], ["ratings", "Ratings"], ["threads", "Threads"], ["habits", "Habits"]];
 // the crowd picked with the chips, or the one with the most scores
 const crowdKey = () => state.crowd || memo("crowd", () => defaultCrowd(state.lib, metaOf));
 const allStudy = () => memo(`study|${crowdKey()}`, () => computeStudy(state.lib, metaOf, crowdKey()));
@@ -28,7 +28,7 @@ function mAllInsights(tab) {
   if (tab === "chapters") return mChapters(S.chapters, S.n);
   if (tab === "months") return mMonthsIns(S.months);
   if (tab === "studios") return sh("Studios") + studiosHtml(lib.films, metaOf, "all", true);
-  if (tab === "taste") return mDrift(S.drift);
+  if (tab === "taste") return mDrift(S.drift); if (tab === "people") return mPeople(S.people);
   if (tab === "ratings") return mRatings(S.ratings);
   if (tab === "threads") return mThreads(S.threads);
   if (tab === "habits") return sh("Habits, and what they say") + mFindings(S.habits, "No habit stands out clearly yet.");
@@ -106,12 +106,12 @@ function mThreads(T, empty = "No film has led to a run of others yet: four or mo
   return h || `<div class="empty">${empty}</div>`;
 }
 
-/* ----- one year ----- */
+function mPeople(P) { if (!P) return `<div class="empty">No people data yet.</div>`; const rows = (P.byYear || []).map((r) => { const parts = []; if (r.dir) parts.push(`Director: ${dlink(r.dir.to, esc(`${r.dir.name} (${r.dir.count})`))}`); if (r.actor) parts.push(`Actor: ${dlink(r.actor.to, esc(`${r.actor.name} (${r.actor.count})`))}`); return `<div class="tline"><span class="mk" aria-hidden="true">${esc(r.year)}</span><span>${parts.join(" · ")}</span></div>`; }).join(""); return sh("People over time") + `<p class="note" style="margin:-4px 0 12px">How the directors and actors you return to have shifted across your diary.</p>` + mFindings(P.findings || [], "No clear shift in the directors or actors you watch yet.") + (rows ? sh("Year by year") + `<div class="group"><div class="lines">${rows}</div></div>` : ""); } /* ----- one year ----- */
 function mYearInsights(Y, tab) {
   if (tab === "asof") return mAsof(Y);
   const lib = state.lib, R = yearStudy(Y);
   if (tab === "studios") return sh(`Studios in ${esc(Y)}`) + studiosHtml([...new Set(lib.entries.filter((e) => e.date.startsWith(Y)).map((e) => e.film))], metaOf, Y, true);
-  if (tab === "apart") {
+  if (tab === "people") return sh(`People in ${esc(Y)}`) + mFindings(R.people, `No director or actor stood out in ${esc(Y)} yet.`); if (tab === "apart") {
     let h = sh(`What set ${esc(Y)} apart`);
     h += R.differ.length ? R.differ.map((d) => `<div class="card chap"><p class="ctitle">${dlink(d.to, esc(d.big))}</p><p class="ctext">${dline(d.to, esc(d.text))}</p>${mStrip(d.posters)}</div>`).join("")
       : `<div class="empty">${R.first ? `${esc(Y)} is where your diary starts, so there's little to compare it with.` : `Nothing about ${esc(Y)} stands out clearly from your other years.`}</div>`;
