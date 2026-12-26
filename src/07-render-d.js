@@ -32,9 +32,9 @@ function dashChapter(s, id) {
     return [
       section("released", "Released", L.released || "Films by year of release.", (() => {
         const rel = state.tab.released || "films";
-        return tabs("released", [["films", "Films by year"], ["rating", "Rating by year"], ["decades", "By decade"]], rel) + (rel === "decades"
+        return tabs("released", [["films", "Films by year"], ["rating", "Rating by year"], ["decade-rating", "Rating by decade"], ["decades", "By decade"]], rel) + (rel === "decades"
           ? (s.decades.length ? colChart(decCols, "Films by decade of release", "", 162, { y: "Films", x: "Decade of release" }) : `<div class="empty">No release years in this period.</div>`)
-          : releaseYearsChart(s, rel, 162, 10));
+          : rel === "decade-rating" ? decadesRatingChart(s, 162) : releaseYearsChart(s, rel, 162, 10));
       })()),
       section("milestones", "Milestones", "Counted through your diary in date order.", milestonesBlock(s)),
       recordsBlock(s) ? section("records", "Records", "The longest, shortest, oldest and newest films.", recordsBlock(s)) : "",
