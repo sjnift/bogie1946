@@ -76,8 +76,8 @@ function colChart(cols, aria, legend, H = 162, opts = true) {
     if (c.b) segs.push(`<div class="seg b" style="height:${span(c.b)}%"></div>`);
     const val = valued && c.a ? `<span class="cv">${o.values(c)}</span>` : "";
     // a column with something behind it opens it
-    return c.to ? `<button class="col" type="button" ${dl(c.to)} data-tip="${esc(c.tip)}" aria-label="${esc(c.tip)}">${segs.join("")}${val}</button>`
-      : `<div class="col" data-tip="${esc(c.tip)}">${segs.join("")}${val}</div>`;
+    return c.to ? `<button class="col${c.peak ? " peak" : ""}" type="button" ${dl(c.to)} data-tip="${esc(c.tip)}" aria-label="${esc(c.tip)}">${segs.join("")}${val}</button>`
+      : `<div class="col${c.peak ? " peak" : ""}" data-tip="${esc(c.tip)}">${segs.join("")}${val}</div>`;
   }).join("");
   const lines = S.ticks.filter((t) => t > S.base + 1e-9).map((t) => `<div class="gridline" style="bottom:${(S.at(t) * H).toFixed(1)}px"></div>`).join("");
   const axis = cols.map((c) => `<span${c.minor ? ' class="minor"' : ""}>${c.label || ""}</span>`).join("");
@@ -167,6 +167,32 @@ y: "Your average rating",
 x: "Decade of release",
 yFmt: tickStar,
 });
+}
+function decadesCountChart(s, H = 162, compact = false) {
+  const ds = s.decades || [];
+  if (!ds.length) return `<div class="empty">No release years in this period.</div>`;
+  const total = s.films.length || ds.reduce((a, x) => a + x.count, 0) || 1;
+  const peak = Math.max(...ds.map((x) => x.count));
+  const cols = [];
+  for (let d = ds[0].decade; d <= ds[ds.length - 1].decade; d += 10) {
+    const x = ds.find((y) => y.decade === d);
+    const n = x ? x.count : 0;
+    const share = n ? Math.round((n / total) * 100) : 0;
+    cols.push({
+      a: n,
+      b: 0,
+      peak: n > 0 && n === peak,
+      label: compact ? `’${String(d).slice(2)}` : `’${String(d).slice(2)}s`,
+      tip: `${d}s: ${plural(n, "film")}${n ? ` (${share}%)` : ""}${x && x.avg ? ` · ${x.avg.toFixed(2)} average` : ""}`,
+      to: x && DR.decade(x),
+    });
+  }
+  return colChart(cols, "Films by decade of release", "", H, {
+    values: (c) => fmtN(c.a),
+    ints: true,
+    y: "Films",
+    x: "Decade of release",
+  });
 }
 function timeline(s) {
   const E = s.entries, cols = [];
