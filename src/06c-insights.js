@@ -46,7 +46,7 @@ function favourites(s, by) {
   if (by === "year") {
   const isYearTab = s.scope && s.scope !== "all";
      let bar;
-    if (isYearTab) { {
+    if (isYearTab) {
       const withR = s.relYears.filter((x) => x.ratings.length);
       const avg = withR.length ? withR.reduce((a, x) => a + x.ratings.length, 0) / withR.length : 0;
       bar = Math.max(1, Math.round(avg));
