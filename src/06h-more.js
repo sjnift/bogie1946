@@ -38,7 +38,7 @@ async function loadFeed(user) {
 // The export's rows plus the feed's entries it doesn't have: diary, watched, rating, like and review.
 function withFeed(rows, feed) {
   if (!rows || !feed) return { rows, added: [] };
-  const out = { ...rows, diary: [...(rows.diary || [])], watched: [...(rows.watched || [])], ratings: [...(rows.ratings || [])], reviews: [...(rows.reviews || [])], likes: [...(rows.likes || [])] };
+  const out = { ...rows, lists: [...(rows.lists || [])], diary: [...(rows.diary || [])], watched: [...(rows.watched || [])], ratings: [...(rows.ratings || [])], reviews: [...(rows.reviews || [])], likes: [...(rows.likes || [])] };
   const k = (r) => filmKey(r.Name, r.Year);
   // the export's spelling of each title, so a feed film is the same film however its title is written
   const spelled = new Map();
@@ -77,7 +77,7 @@ function withFeed(rows, feed) {
     if (x.review && !reviewed.has(`${tk}|${x.watched}`)) { out.reviews.push({ ...entry, Review: x.review, feed: true }); reviewed.add(`${tk}|${x.watched}`); }
     added.push({ ...x, title });
   }
-  return { rows: out, added };
+  if (Array.isArray(feed && feed.lists) && feed.lists.length) { const normUrl = (u) => String(u || "").toLowerCase().replace(/\/+$/, ""); const normName = (n) => String(n || "").toLowerCase().trim(); for (const L of feed.lists) { const lu = normUrl(L.url), ln = normName(L.name); const i = out.lists.findIndex((o) => (lu && normUrl(o.url) === lu) || (ln && normName(o.name) === ln)); if (i >= 0) { const old = out.lists[i]; out.lists[i] = { ...L, tags: old.tags || L.tags || "", date: L.date || old.date || "", desc: L.desc || old.desc || "" }; } else out.lists.push(L); } } return { rows: out, added };
 }
 // While the page stays open (a tab left open, or the installed app kept in the background), the feed is asked again
 // when the page comes back into view after FEED_AGAIN, and every half hour while it's in view, so a film logged since
