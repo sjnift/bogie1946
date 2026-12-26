@@ -44,11 +44,13 @@ function hiLo(values) {
 const YEAR_BAR = [10, 5], YEAR_ENOUGH = 5, YEAR_SHOWN = 3, YEAR_PRIOR = 5;
 function favourites(s, by) {
   if (by === "year") {
-    let bar;
-    if (s.scope && s.scope !== "all") {
+  const isYearTab = s.scope && s.scope !== "all";
+     let bar;
+    if (isYearTab) { {
       const withR = s.relYears.filter((x) => x.ratings.length);
       const avg = withR.length ? withR.reduce((a, x) => a + x.ratings.length, 0) / withR.length : 0;
-      bar = Math.max(2, Math.round(avg));
+      bar = Math.max(1, Math.round(avg));
+      while (bar > 1 && s.relYears.filter((x) => x.ratings.length >= bar).length < YEAR_SHOWN) bar--; 
     } else {
       bar = YEAR_BAR[0];
       while (bar > YEAR_BAR[1] && s.relYears.filter((x) => x.ratings.length >= bar).length < YEAR_ENOUGH) bar--;
@@ -56,7 +58,8 @@ function favourites(s, by) {
     const all = s.relYears.flatMap((x) => x.ratings), mean = all.length ? all.reduce((a, b) => a + b, 0) / all.length : 0;
     const score = (x) => (x.ratings.reduce((a, b) => a + b, 0) + YEAR_PRIOR * mean) / (x.ratings.length + YEAR_PRIOR);
     const ok = s.relYears.filter((x) => x.ratings.length >= bar);
-    const items = ok.length < YEAR_SHOWN ? [] : ok.map((x) => ({ x, sc: score(x) })).sort((a, b) => b.sc - a.sc || b.x.avg - a.x.avg || b.x.count - a.x.count || a.x.year - b.x.year)
+      const need = isYearTab ? 1 : YEAR_SHOWN;
+     const items = ok.length < need ? [] : ok.map((x) => ({ x, sc: score(x) })).sort((a, b) => b.sc - a.sc || b.x.avg - a.x.avg || b.x.count - a.x.count || a.x.year - b.x.year)
       .map(({ x, sc }) => ({ key: x.year, name: String(x.year), title: `<span class="accent">${x.year}</span>`, short: String(x.year), to: DR.relYear(x), avg: x.avg, score: sc, ratings: x.ratings, top: x.top, count: x.count }));
     return { by, bar, items, what: "year", few: ok.length };
   }
