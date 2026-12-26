@@ -113,7 +113,7 @@ function decadeRunnerCard(x, i, scope) {
 }
 // The switch between decades and years over them, and the cards (Profile: the best three; Breakdown: the best).
 function favouriteCards(s, n) {
-  if (!rankedDecades(s).length) return "";
+  if (!rankedDecades(s).length && !favourites(s, "year").items.length) return "";
   const F = favourites(s, state.bestBy === "year" ? "year" : "decade");
   const sw = segBar("bestby", [["decade", "Decades"], ["year", "Years"]], F.by, "small");
   if (!F.items.length) return sw + `<div class="empty">${favEmpty(F, s.scope)}</div>`;
