@@ -76,8 +76,8 @@ function colChart(cols, aria, legend, H = 162, opts = true) {
     if (c.b) segs.push(`<div class="seg b" style="height:${span(c.b)}%"></div>`);
     const val = valued && c.a ? `<span class="cv">${o.values(c)}</span>` : "";
     // a column with something behind it opens it
-    return c.to ? `<button class="col${c.peak ? " peak" : ""}" type="button" ${dl(c.to)} data-tip="${esc(c.tip)}" aria-label="${esc(c.tip)}">${segs.join("")}${val}</button>`
-      : `<div class="col${c.peak ? " peak" : ""}" data-tip="${esc(c.tip)}">${segs.join("")}${val}</div>`;
+    return c.to ? `<button class="col${c.peak ? " peak" : ""}${c.low ? " low" : ""}" type="button" ${dl(c.to)} data-tip="${esc(c.tip)}" aria-label="${esc(c.tip)}">${segs.join("")}${val}</button>`
+      : `<div class="col${c.peak ? " peak" : ""}${c.low ? " low" : ""}" data-tip="${esc(c.tip)}">${segs.join("")}${val}</div>`;
   }).join("");
   const lines = S.ticks.filter((t) => t > S.base + 1e-9).map((t) => `<div class="gridline" style="bottom:${(S.at(t) * H).toFixed(1)}px"></div>`).join("");
   const axis = cols.map((c) => `<span${c.minor ? ' class="minor"' : ""}>${c.label || ""}</span>`).join("");
@@ -145,20 +145,20 @@ function decadesRatingChart(s, H = 162) {
 const ds = s.decades || [];
 if (!ds.length) return `<div class="empty">No release years in this period.</div>`;
 const rated = ds.filter((x) => x.ratings.length);
-if (!rated.length) return `<div class="empty">None of these films is rated yet.</div>`;
+if (!rated.length) return `<div class="empty">None of these films is rated yet.</div>`; const vals = rated.map((x) => x.avg), hi = Math.max(...vals), lo = Math.min(...vals);
 const cols = [];
 for (let d = ds[0].decade; d <= ds[ds.length - 1].decade; d += 10) {
 const x = ds.find((y) => y.decade === d);
 const r = x ? x.ratings.length : 0;
 cols.push({
-a: r ? x.avg : 0,
+a: r ? x.avg : 0, peak: r > 0 && hi > lo && x.avg === hi, low: r > 0 && hi > lo && x.avg === lo,
 b: 0,
 label: `’${String(d).slice(2)}s`,
 tip: `${d}s: ${r ? `${x.avg.toFixed(2)} average from ${plural(r, "rating")}` : "no ratings"}${x ? ` · ${plural(x.count, "film")}` : ""}`,
 to: x && DR.decade(x),
 });
 }
-const vals = rated.map((x) => x.avg), base = valuesBase(vals, 0.5);
+const base = valuesBase(vals, 0.5);
 return colChart(cols, "Your average rating by decade of release", "", H, {
 base,
 step: Math.max(...vals) - base > 1.6 ? 1 : 0.5,
@@ -172,7 +172,7 @@ function decadesCountChart(s, H = 162, compact = false) {
   const ds = s.decades || [];
   if (!ds.length) return `<div class="empty">No release years in this period.</div>`;
   const total = s.films.length || ds.reduce((a, x) => a + x.count, 0) || 1;
-  const peak = Math.max(...ds.map((x) => x.count));
+  const nz = ds.map((x) => x.count).filter((n) => n > 0), peak = nz.length ? Math.max(...nz) : 0, low = nz.length ? Math.min(...nz) : 0;
   const cols = [];
   for (let d = ds[0].decade; d <= ds[ds.length - 1].decade; d += 10) {
     const x = ds.find((y) => y.decade === d);
@@ -181,7 +181,7 @@ function decadesCountChart(s, H = 162, compact = false) {
     cols.push({
       a: n,
       b: 0,
-      peak: n > 0 && n === peak,
+      peak: n > 0 && peak > low && n === peak, low: n > 0 && peak > low && n === low,
       label: compact ? `’${String(d).slice(2)}` : `’${String(d).slice(2)}s`,
       tip: `${d}s: ${plural(n, "film")}${n ? ` (${share}%)` : ""}${x && x.avg ? ` · ${x.avg.toFixed(2)} average` : ""}`,
       to: x && DR.decade(x),
