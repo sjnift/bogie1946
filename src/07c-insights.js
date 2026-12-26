@@ -43,7 +43,7 @@ function renderInsights() {
     asofSection(lib, "all", "i-asof"),
     section("i-months", "Through the year", "How your watching runs month by month, and how that has changed over the years.", monthsInsBlock(S.months)),
     section("i-studios", "Studios", "Who made the films you watch: each film once, under its studio.", studiosHtml(lib.films, metaOf, "all", false)),
-    section("i-tastes", "How your taste has moved", "Your first years of diary against your latest. Only clear, lasting changes are listed.", driftBlock(S.drift)), section("i-people", "People over time", "How the directors and actors you return to have shifted across your diary.", peopleBlock(S.people)),
+    section("i-tastes", "How your taste has moved", "Your first years of diary against your latest. Only clear, lasting changes are listed.", driftBlock(S.drift)), section("i-people", "People over time", "How the directors and actors you return to have shifted across your diary.", peopleInsBlock(S.people)),
     section("i-ratings", "What your ratings follow", "What tells most about how you'll rate a film, and what you like beyond its reputation.", ratingsBlock(S.ratings)),
     section("i-threads", "One film to the next", "How a film led you to more by the same people.", threadsBlock(S.threads)),
     section("i-habits", "Habits, and what they say", "How you watch, and how it shapes what you pick and how you rate it.", findings(S.habits, "No habit stands out clearly yet.")),
@@ -117,7 +117,7 @@ function threadsBlock(T, empty = "No film has led to a run of others yet: four o
     (chains ? `<h3 class="sub-h">Chains</h3><p class="status">Runs where each film shared someone with one you'd watched in the days before.</p><div class="threads">${chains}</div>` : "");
 }
 
-function peopleBlock(P) { if (!P) return `<div class="empty">No people data yet.</div>`; const rows = (P.byYear || []).map((r) => { const parts = []; if (r.dir) parts.push(`Director: ${dlink(r.dir.to, esc(`${r.dir.name} (${r.dir.count})`))}`); if (r.actor) parts.push(`Actor: ${dlink(r.actor.to, esc(`${r.actor.name} (${r.actor.count})`))}`); return `<li><span class="mk" aria-hidden="true">${esc(r.year)}</span><span>${parts.join(" · ")}</span></li>`; }).join(""); return findings(P.findings || [], "No clear shift in the directors or actors you watch yet.") + (rows ? `<h3 class="sub-h">Across the years</h3><ul class="trend-lines">${rows}</ul>` : ""); } /* ----- one year, against the rest of the diary ----- */
+function peopleInsBlock(P) { if (!P) return `<div class="empty">No people data yet.</div>`; const rows = (P.byYear || []).map((r) => { const parts = []; if (r.dir) parts.push(`Director: ${dlink(r.dir.to, esc(`${r.dir.name} (${r.dir.count})`))}`); if (r.actor) parts.push(`Actor: ${dlink(r.actor.to, esc(`${r.actor.name} (${r.actor.count})`))}`); return `<li><span class="mk" aria-hidden="true">${esc(r.year)}</span><span>${parts.join(" · ")}</span></li>`; }).join(""); return findings(P.findings || [], "No clear shift in the directors or actors you watch yet.") + (rows ? `<h3 class="sub-h">Across the years</h3><ul class="trend-lines">${rows}</ul>` : ""); } /* ----- one year, against the rest of the diary ----- */
 // the year's chapters, then what each season leaned toward against the rest of the year
 function monthsBlock(R, Y) {
   const seasons = R.seasons.length ? (R.chapters.length ? `<h3 class="sub-h">Season by season</h3>` : "") + lineItems(R.seasons, () => "◆") : "";
