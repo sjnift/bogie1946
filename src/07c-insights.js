@@ -38,12 +38,12 @@ function renderInsights() {
   $("#hero-sub").innerHTML = S.n.from ? `A study of ${dlink(D.entries("Your diary", entriesSub(lib.entries), lib.entries), plural(S.n.entries, "diary entry", "diary entries"))}, ${fmtDate(S.n.from)} to ${fmtDate(S.n.to)}: what stood apart, how your taste has moved, what your ratings follow, and the habits behind it all. Only clear patterns are reported, and every sentence opens the films behind it.`
     : "Insights come from your diary dates, and this diary has none yet.";
   $("#insights").innerHTML = [
-    `<nav class="ins-jump" aria-label="Jump to section">${[["i-glance","In short"],["i-chapters","Chapters"],["i-asof","Back in time"],["i-months","Through the year"],["i-studios","Studios"],["i-tastes","Taste"],["i-ratings","Ratings"],["i-threads","Threads"],["i-habits","Habits"]].map(([id,lbl])=>`<button class="chip" type="button" data-jump="${id}">${lbl}</button>`).join("")}</nav>`, section("i-glance", "In short", "The strongest finding of each kind.", glanceBlock(S.overview, "No clear patterns yet. They'll show as your diary grows.")),
+    `<nav class="ins-jump" aria-label="Jump to section">${[["i-glance","In short"],["i-chapters","Chapters"],["i-asof","Back in time"],["i-months","Through the year"],["i-studios","Studios"],["i-tastes","Taste"],["i-people","People"],["i-ratings","Ratings"],["i-threads","Threads"],["i-habits","Habits"]].map(([id,lbl])=>`<button class="chip" type="button" data-jump="${id}">${lbl}</button>`).join("")}</nav>`, section("i-glance", "In short", "The strongest finding of each kind.", glanceBlock(S.overview, "No clear patterns yet. They'll show as your diary grows.")),
     section("i-chapters", "Chapters", "Stretches of your diary that stood apart from the rest of it.", chaptersBlock(S.chapters, S.n)),
     asofSection(lib, "all", "i-asof"),
     section("i-months", "Through the year", "How your watching runs month by month, and how that has changed over the years.", monthsInsBlock(S.months)),
     section("i-studios", "Studios", "Who made the films you watch: each film once, under its studio.", studiosHtml(lib.films, metaOf, "all", false)),
-    section("i-tastes", "How your taste has moved", "Your first years of diary against your latest. Only clear, lasting changes are listed.", driftBlock(S.drift)),
+    section("i-tastes", "How your taste has moved", "Your first years of diary against your latest. Only clear, lasting changes are listed.", driftBlock(S.drift)), section("i-people", "People over time", "How the directors and actors you return to have shifted across your diary.", peopleBlock(S.people)),
     section("i-ratings", "What your ratings follow", "What tells most about how you'll rate a film, and what you like beyond its reputation.", ratingsBlock(S.ratings)),
     section("i-threads", "One film to the next", "How a film led you to more by the same people.", threadsBlock(S.threads)),
     section("i-habits", "Habits, and what they say", "How you watch, and how it shapes what you pick and how you rate it.", findings(S.habits, "No habit stands out clearly yet.")),
@@ -117,7 +117,7 @@ function threadsBlock(T, empty = "No film has led to a run of others yet: four o
     (chains ? `<h3 class="sub-h">Chains</h3><p class="status">Runs where each film shared someone with one you'd watched in the days before.</p><div class="threads">${chains}</div>` : "");
 }
 
-/* ----- one year, against the rest of the diary ----- */
+function peopleBlock(P) { if (!P) return `<div class="empty">No people data yet.</div>`; const rows = (P.byYear || []).map((r) => { const parts = []; if (r.dir) parts.push(`Director: ${dlink(r.dir.to, esc(`${r.dir.name} (${r.dir.count})`))}`); if (r.actor) parts.push(`Actor: ${dlink(r.actor.to, esc(`${r.actor.name} (${r.actor.count})`))}`); return `<li><span class="mk" aria-hidden="true">${esc(r.year)}</span><span>${parts.join(" · ")}</span></li>`; }).join(""); return findings(P.findings || [], "No clear shift in the directors or actors you watch yet.") + (rows ? `<h3 class="sub-h">Year by year</h3><ul class="trend-lines">${rows}</ul>` : ""); } /* ----- one year, against the rest of the diary ----- */
 // the year's chapters, then what each season leaned toward against the rest of the year
 function monthsBlock(R, Y) {
   const seasons = R.seasons.length ? (R.chapters.length ? `<h3 class="sub-h">Season by season</h3>` : "") + lineItems(R.seasons, () => "◆") : "";
@@ -134,10 +134,10 @@ function renderYearInsights(Y) {
     return dlink(D.films(`${v} in ${Y}`, filmsSub(fs), fs, { scope: Y }), esc(v)); }).join(", ")}.` : "";
   const places = R.newCountries.length || R.newLangs.length ? `<p class="lead" style="margin-top:14px">${newOnes(`First seen in ${esc(Y)}: countries`, R.newCountries, "k")} ${newOnes("Languages", R.newLangs, "l")}</p>` : "";
   $("#insights").innerHTML = [
-    `<nav class="ins-jump" aria-label="Jump to section">${[["y-glance",`${esc(Y)} in short`],["y-differ","What set it apart"],["y-studios","Studios"],["y-asof","Back in time"],["y-chapters","Months"],["y-ratings","Ratings"],["y-threads","Threads"],["y-habits","Habits"]].map(([id,lbl])=>`<button class="chip" type="button" data-jump="${id}">${lbl}</button>`).join("")}</nav>`, section("y-glance", `${esc(Y)} in short`, "The year's clearest differences.", (R.n.entries ? `<div class="hero-btns in-sec">${actButtons(Y, false)}</div>` : "") + glanceBlock(R.overview, `Nothing about ${esc(Y)} stands out clearly from your other years yet.`)),
+    `<nav class="ins-jump" aria-label="Jump to section">${[["y-glance",`${esc(Y)} in short`],["y-differ","What set it apart"],["y-studios","Studios"],["y-people","People"],["y-asof","Back in time"],["y-chapters","Months"],["y-ratings","Ratings"],["y-threads","Threads"],["y-habits","Habits"]].map(([id,lbl])=>`<button class="chip" type="button" data-jump="${id}">${lbl}</button>`).join("")}</nav>`, section("y-glance", `${esc(Y)} in short`, "The year's clearest differences.", (R.n.entries ? `<div class="hero-btns in-sec">${actButtons(Y, false)}</div>` : "") + glanceBlock(R.overview, `Nothing about ${esc(Y)} stands out clearly from your other years yet.`)),
     section("y-differ", "What set it apart", `What ${esc(Y)}'s films were made of, against your other years.`, differ + places),
     section("y-studios", `Studios in ${esc(Y)}`, `Who made the films you watched in ${esc(Y)}: each film once, under its studio.`, studiosHtml([...new Set(lib.entries.filter((e) => e.date.startsWith(Y)).map((e) => e.film))], metaOf, Y, false)),
-    asofSection(lib, Y, "y-asof"),
+    section("y-people", `People in ${esc(Y)}`, "Directors and actors you met for the first time, and familiar ones you came back to.", findings(R.people, `No director or actor stood out in ${esc(Y)} yet.`)), asofSection(lib, Y, "y-asof"),
     section("y-chapters", `${esc(Y)}, month by month`, "Stretches of the year that stood apart, and what each season leaned toward.", monthsBlock(R, Y)),
     section("y-ratings", `Ratings in ${esc(Y)}`, "The year against your usual, with the crowd's view of the same films.", findings(R.ratings, `Not enough rated films in ${esc(Y)}.`)),
     section("y-threads", `Threads in ${esc(Y)}`, "Runs of films by the same people that began this year.", threadsBlock(R.threads, `No run of films by one person began in ${esc(Y)}.`)),
