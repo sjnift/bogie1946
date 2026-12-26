@@ -163,7 +163,7 @@ const bestDecades = (s) => favourites(s, "decade").items.slice(0, 5);
 // second and third best below it with theirs, a little smaller (the owner's call, Oct 2026; years asked 31 Oct 2026).
 function bestDecadeBlock(s) {
   const F = favourites(s, state.tab.bestby === "year" ? "year" : "decade"), [top, ...next] = F.items;
-  if (!favourites(s, "decade").items.length) return "";
+  if (!favourites(s, "decade").items.length && !favourites(s, "year").items.length) return "";
   const sw = tabs("bestby", [["decade", "Decades"], ["year", "Years"]], F.by);
   if (!top) return sw + `<div class="empty">${favEmpty(F, s.scope)}</div>`;
   const when = s.scope === "all" ? "" : ` · watched in ${esc(s.scope)}`;
