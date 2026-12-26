@@ -36,7 +36,7 @@ function hiLo(values) {
    Both layouts feature the best with its posters and the second and third a little smaller, with a switch between
    decades and years (desktop `state.tab.bestby`, phone `state.bestBy`). A decade needs 3 rated films; a year needs
    the most of YEAR_BAR (10 down to 5) that still leaves YEAR_ENOUGH years to rank, and with fewer than YEAR_SHOWN such
-   years there's no list ("not enough yet": a single year once crowned 2003 on 3 films). Years are ranked with caution
+   years there's no list ("not enough yet": a single year once crowned 2003 on 3 films). Per-year tabs use the average rated films per release year in that year (minimum 2). Years are ranked with caution
    for few films (asked 31 Oct 2026, after 1942's 3.59 over 11 films topped 1979's 3.58 over 19): each year's ratings
    with YEAR_PRIOR more at the period's own average, so a year's lead counts for more the more films it rests on; the
    real average is what's shown (the owner's films: 1979, 3.58 over 19; 1942, 3.59 over 11; 1952, 3.55 over 10). Each
@@ -44,8 +44,15 @@ function hiLo(values) {
 const YEAR_BAR = [10, 5], YEAR_ENOUGH = 5, YEAR_SHOWN = 3, YEAR_PRIOR = 5;
 function favourites(s, by) {
   if (by === "year") {
-    let bar = YEAR_BAR[0];
-    while (bar > YEAR_BAR[1] && s.relYears.filter((x) => x.ratings.length >= bar).length < YEAR_ENOUGH) bar--;
+    let bar;
+    if (s.scope && s.scope !== "all") {
+      const withR = s.relYears.filter((x) => x.ratings.length);
+      const avg = withR.length ? withR.reduce((a, x) => a + x.ratings.length, 0) / withR.length : 0;
+      bar = Math.max(2, Math.round(avg));
+    } else {
+      bar = YEAR_BAR[0];
+      while (bar > YEAR_BAR[1] && s.relYears.filter((x) => x.ratings.length >= bar).length < YEAR_ENOUGH) bar--;
+    }
     const all = s.relYears.flatMap((x) => x.ratings), mean = all.length ? all.reduce((a, b) => a + b, 0) / all.length : 0;
     const score = (x) => (x.ratings.reduce((a, b) => a + b, 0) + YEAR_PRIOR * mean) / (x.ratings.length + YEAR_PRIOR);
     const ok = s.relYears.filter((x) => x.ratings.length >= bar);
