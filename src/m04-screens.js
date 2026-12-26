@@ -138,15 +138,10 @@ function genresScreen(s) {
     }
   } else html += needMeta();
   if (s.decades.length) {
-    const all = s.decades, cols = [];
-    for (let d = all[0].decade; d <= all[all.length - 1].decade; d += 10) {
-      const x = all.find((y) => y.decade === d);
-      cols.push({ a: x ? x.count : 0, b: 0, label: `’${String(d).slice(2)}`, tip: `${d}s: ${plural(x ? x.count : 0, "film")}${x && x.avg ? ` · ${x.avg.toFixed(2)} average` : ""}`, to: x && DR.decade(x) });
-    }
     const rel = state.relMode === "rating" || state.relMode === "decade-rating" ? state.relMode : "films";
     html += sh("By year of release") + segBar("relmode", [["films", "Films"], ["rating", "Rating / year"], ["decade-rating", "Rating / decade"]], rel, "small") + `<div class="card">${rel === "decade-rating" ? decadesRatingChart(s, 130) : releaseYearsChart(s, rel, 130)}</div>` +
       (ranked.length ? sh("Decades, best rated first") + `<div class="group">${ranked.map(decadeRow).join("")}</div>` : "") +
-      sh("Films by decade of release") + `<div class="card">${colChart(cols, "Films by decade of release", "", 100, { y: "Films", x: "Decade of release" })}</div>`;
+      sh("Films by decade of release") + `<div class="card">${decadesCountChart(s, 100, true)}</div>`;
   }
   if (s.scope === "all" && s.withMeta) { const I = soonInsights("all"); html += I ? mGenres(I) : sh("Genres as you rate them") + soonCard("your genres"); }
   return html;
