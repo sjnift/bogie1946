@@ -23,17 +23,12 @@ function dashChapter(s, id) {
 
   if (id === "films") {
     const L = cardLines(s), views = viewsOf(s);
-    const decCols = [];
-    if (s.decades.length) for (let d = s.decades[0].decade; d <= s.decades[s.decades.length - 1].decade; d += 10) {
-      const x = s.decades.find((y) => y.decade === d);
-      decCols.push({ a: x ? x.count : 0, b: 0, label: `’${String(d).slice(2)}s`, tip: `${d}s: ${plural(x ? x.count : 0, "film")}${x && x.avg ? ` · ${x.avg.toFixed(2)} average` : ""}`, to: x && DR.decade(x) });
-    }
     const re = s.films.filter((f) => views(f) > 1).sort((a, b) => views(b) - views(a) || (b.rating || 0) - (a.rating || 0));
     return [
       section("released", "Released", L.released || "Films by year of release.", (() => {
         const rel = state.tab.released || "films";
         return tabs("released", [["films", "Films by year"], ["rating", "Rating by year"], ["decade-rating", "Rating by decade"], ["decades", "By decade"]], rel) + (rel === "decades"
-          ? (s.decades.length ? colChart(decCols, "Films by decade of release", "", 162, { y: "Films", x: "Decade of release" }) : `<div class="empty">No release years in this period.</div>`)
+                  ? decadesCountChart(s, 162)
           : rel === "decade-rating" ? decadesRatingChart(s, 162) : releaseYearsChart(s, rel, 162, 10));
       })()),
       section("milestones", "Milestones", "Counted through your diary in date order.", milestonesBlock(s)),
