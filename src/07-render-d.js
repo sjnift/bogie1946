@@ -27,7 +27,7 @@ function dashChapter(s, id) {
     return [
       section("released", "Released", L.released || "Films by year of release.", (() => {
         const rel = state.tab.released || "films";
-        return tabs("released", [["films", "Films by year"], ["rating", "Rating by year"], ["decade-rating", "Rating by decade"], ["decades", "By decade"]], rel) + (rel === "decades"
+        return tabs("released", [["films", "Films by year"], ["rating", "Rating by year"], ["decade-rating", "Rating by decade"], ["decades", "Films by decade"]], rel) + (rel === "decades"
                   ? decadesCountChart(s, 162)
           : rel === "decade-rating" ? decadesRatingChart(s, 162) : releaseYearsChart(s, rel, 162, 10));
       })()),
