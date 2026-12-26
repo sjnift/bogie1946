@@ -141,7 +141,7 @@ function genresScreen(s) {
     const rel = state.relMode === "rating" || state.relMode === "decade-rating" ? state.relMode : "films";
     html += sh("By year of release") + segBar("relmode", [["films", "Films"], ["rating", "Rating / year"], ["decade-rating", "Rating / decade"]], rel, "small") + `<div class="card">${rel === "decade-rating" ? decadesRatingChart(s, 130) : releaseYearsChart(s, rel, 130)}</div>` +
       (ranked.length ? sh("Decades, best rated first") + `<div class="group">${ranked.map(decadeRow).join("")}</div>` : "") +
-      sh("Films by decade of release") + `<div class="card">${decadesCountChart(s, 100, true)}</div>`;
+      sh("Films by decade") + `<div class="card">${decadesCountChart(s, 100, true)}</div>`;
   }
   if (s.scope === "all" && s.withMeta) { const I = soonInsights("all"); html += I ? mGenres(I) : sh("Genres as you rate them") + soonCard("your genres"); }
   return html;
