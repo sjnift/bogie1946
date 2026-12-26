@@ -141,6 +141,33 @@ function releaseYearsChart(s, mode, H, wide) {
 }
 // Where columns of averages start, so their differences show: half a step below the lowest.
 const valuesBase = (vals, step) => { const v = vals.filter((x) => x != null && x > 0); return v.length ? Math.max(0, Math.floor(Math.min(...v) / step) * step - step) : 0; };
+function decadesRatingChart(s, H = 162) {
+const ds = s.decades || [];
+if (!ds.length) return `<div class="empty">No release years in this period.</div>`;
+const rated = ds.filter((x) => x.ratings.length);
+if (!rated.length) return `<div class="empty">None of these films is rated yet.</div>`;
+const cols = [];
+for (let d = ds[0].decade; d <= ds[ds.length - 1].decade; d += 10) {
+const x = ds.find((y) => y.decade === d);
+const r = x ? x.ratings.length : 0;
+cols.push({
+a: r ? x.avg : 0,
+b: 0,
+label: `’${String(d).slice(2)}s`,
+tip: `${d}s: ${r ? `${x.avg.toFixed(2)} average from ${plural(r, "rating")}` : "no ratings"}${x ? ` · ${plural(x.count, "film")}` : ""}`,
+to: x && DR.decade(x),
+});
+}
+const vals = rated.map((x) => x.avg), base = valuesBase(vals, 0.5);
+return colChart(cols, "Your average rating by decade of release", "", H, {
+base,
+step: Math.max(...vals) - base > 1.6 ? 1 : 0.5,
+values: (c) => c.a.toFixed(2),
+y: "Your average rating",
+x: "Decade of release",
+yFmt: tickStar,
+});
+}
 function timeline(s) {
   const E = s.entries, cols = [];
   const add = (key, label, tipLabel, minor) => cols.push({ key, a: 0, b: 0, label, tipLabel, minor, es: [] });
