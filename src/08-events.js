@@ -257,5 +257,5 @@ async function refreshFeed() {
   render();
   return true;
 }
-init();
+init(); (() => { const pdf = $("#btn-pdf"); if (pdf) pdf.addEventListener("click", () => window.print()); const top = $("#back-top"); if (top) { top.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" })); window.addEventListener("scroll", () => { top.hidden = window.scrollY < 500; }, { passive: true }); } })();
 </script>
