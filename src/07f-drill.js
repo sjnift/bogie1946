@@ -46,6 +46,15 @@ function openDrillPage(d) {
 }
 function renderDrillPage() {
   const d = state.drill;
+  if (d.kind === "diary") {
+    const s = STATS;
+    const dated = new Set(s.entries.map((e) => e.film)).size, undated = s.films.length - dated;
+    $("#hero-title").innerHTML = s.scope === "all" ? "Your diary" : `Diary of ${esc(s.scope)}`;
+    $("#hero-sub").textContent = entriesSub(s.entries, undated > 0 ? `${fmtN(undated)} watched without a diary date` : "");
+    $("#drillpage").innerHTML = `<div class="drill-bar"><button class="btn small" type="button" data-drillback><span aria-hidden="true">←</span> Back</button></div>
+      <div class="drill-page wide">${diaryBlockD(s)}</div>`;
+    return;
+  }
   $("#hero-title").innerHTML = esc(d.title);
   $("#hero-sub").textContent = d.sub || "";
   const { html, hidden } = drillBody(d, state.drillLimit);
