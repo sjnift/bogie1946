@@ -103,7 +103,7 @@ let LOGS_ADDED = [], LOGS_DROPPED = [], RATES_APPLIED = new Map();
 const logReviewHtml = (s) => String(s || "").trim().split(/\n{2,}/).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
 function withLogs(rows, logs) {
   const user = String((((rows && rows.profile) || [])[0] || {}).Username || "").toLowerCase();
-  const live = (logs || []).filter((x) => x && !x.deleted && x.watched && x.title && (!x.user || !user || x.user.toLowerCase() === user));
+  const live = (logs || []).filter((x) => x && !x.deleted && !x.kind && x.watched && x.title && (!x.user || !user || x.user.toLowerCase() === user));
   if (!rows || !live.length) return { rows, added: [], dropped: [] };
   const out = { ...rows, diary: [...(rows.diary || [])], watched: [...(rows.watched || [])], ratings: [...(rows.ratings || [])], reviews: [...(rows.reviews || [])], likes: [...(rows.likes || [])] };
   const t = (r) => titleKey(r.Name, r.Year), when = (r) => r["Watched Date"] || r.Date || "";
@@ -187,10 +187,11 @@ function safeLogs(list) {
     ? { id: x.id, deleted: true, at: str(x.at, 30) }
     : x.kind === "rate" ? { id: x.id, kind: "rate", user: str(x.user, 60), k: str(x.k, 400), title: str(x.title, 300).trim(), year: Number(x.year) > 1800 ? Math.floor(Number(x.year)) : null,
       rating: [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].includes(Number(x.rating)) ? Number(x.rating) : null, day: day(x.day), at: str(x.at, 30) }
-    : { id: x.id, user: str(x.user, 60), tmdb: Number(x.tmdb) > 0 ? Math.floor(Number(x.tmdb)) : null, title: str(x.title, 300).trim(), year: Number(x.year) > 1800 ? Math.floor(Number(x.year)) : null,
+    : x.kind === "theatre" ? { id: x.id, kind: "theatre", user: str(x.user, 60), k: str(x.k, 400), added: !!x.added, hidden: !!x.hidden, title: str(x.title, 300).trim(), year: Number(x.year) > 1800 ? Math.floor(Number(x.year)) : null, date: str(x.date, 60).trim(), venue: str(x.venue, 120).trim(), people: str(x.people, 300).trim(), showtime: str(x.showtime, 60).trim(), price: str(x.price, 60).trim(), doubleBill: !!x.doubleBill, imax: !!x.imax, rerelease: !!x.rerelease, note: str(x.note, 2000).trim(), at: str(x.at, 30) } : x.kind === "theatre-desc" ? { id: x.id, kind: "theatre-desc", user: str(x.user, 60), text: str(x.text, 4000), at: str(x.at, 30) }
+     : { id: x.id, user: str(x.user, 60), tmdb: Number(x.tmdb) > 0 ? Math.floor(Number(x.tmdb)) : null, title: str(x.title, 300).trim(), year: Number(x.year) > 1800 ? Math.floor(Number(x.year)) : null,
       poster: /^\/[\w.-]{1,80}$/.test(x.poster || "") ? x.poster : "", watched: day(x.watched), logged: day(x.logged),
       rating: [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].includes(Number(x.rating)) ? Number(x.rating) : null, liked: !!x.liked, rewatch: !!x.rewatch, review: str(x.review, 20000), at: str(x.at, 30) })
-    .filter((x) => x.deleted || (x.kind === "rate" ? x.k && x.at : x.title && x.watched));
+    .filter((x) => x.deleted || (x.kind === "rate" ? x.k && x.at: x.kind === "theatre" ? (x.k || x.title) && x.at : x.kind === "theatre-desc" ? x.at  : x.title && x.watched));
 }
 // Two devices' logs: each log once, the newer edit (or deletion) of it kept, in the order of their ids, so two devices
 // with the same logs hold the same list (else each would think the other's differs and send it again).
