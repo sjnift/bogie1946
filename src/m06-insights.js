@@ -122,7 +122,7 @@ function mYearInsights(Y, tab) {
   if (tab === "asof") return mAsof(Y);
   const lib = state.lib, R = yearStudy(Y);
   if (tab === "studios") return sh(`Studios in ${esc(Y)}`) + studiosHtml([...new Set(lib.entries.filter((e) => e.date.startsWith(Y)).map((e) => e.film))], metaOf, Y, true);
-  if (tab === "people") return mYearPeople(R.people, Y); if (tab === "apart") {
+  if (tab === "people") return mYearPeople(R.people, Y) + (R.pairs && R.pairs.length ? sh("Creative pairs") + R.pairs.map((p) => `<div class="card chap"><p class="ctitle">${dlink(p.to, esc(`${p.a} & ${p.b}`))}</p><p class="ctext">${dline(p.to, esc(p.text))}</p>${mStrip(p.films)}</div>`).join("") : ""); if (tab === "apart") {
     let h = sh(`What set ${esc(Y)} apart`);
     h += R.differ.length ? R.differ.map((d) => `<div class="card chap"><p class="ctitle">${dlink(d.to, esc(d.big))}</p><p class="ctext">${dline(d.to, esc(d.text))}</p>${mStrip(d.posters)}</div>`).join("")
       : `<div class="empty">${R.first ? `${esc(Y)} is where your diary starts, so there's little to compare it with.` : `Nothing about ${esc(Y)} stands out clearly from your other years.`}</div>`;
@@ -131,13 +131,13 @@ function mYearInsights(Y, tab) {
       return dlink(D.films(`${v} in ${Y}`, filmsSub(fs), fs, { scope: Y }), esc(v)); }).join(", ")}.` : "";
     if (R.newCountries.length || R.newLangs.length) h += sh("First seen this year") + `<p class="lead">${newOnes("Countries", R.newCountries, "k")} ${newOnes("Languages", R.newLangs, "l")}</p>`;
     const title = `${esc(Y)}, month by month`, seasons = R.seasons.length ? (R.chapters.length ? sh("Season by season") : "") + mLines(R.seasons, () => "◆") : "";
-    return h + (R.chapters.length ? mChapters(R.chapters, null, title) : sh(title) + (seasons ? "" : `<div class="empty">No stretch of ${esc(Y)} stands apart: you kept much the same mix all year.</div>`)) + seasons;
+    return h + (R.chapters.length ? mChapters(R.chapters, null, title) : sh(title) + (seasons ? "" : `<div class="empty">No stretch of ${esc(Y)} stands apart: you kept much the same mix all year.</div>`)) + seasons + (R.seasonalTaste && R.seasonalTaste.length ? sh("Seasonal taste") + mFindings(R.seasonalTaste, "") : "");
   }
-  if (tab === "ratings") return sh(`Ratings in ${esc(Y)}`) + mFindings(R.ratings, `Not enough rated films in ${esc(Y)}.`);
+  if (tab === "ratings") return sh(`Ratings in ${esc(Y)}`) + mFindings(R.ratings, `Not enough rated films in ${esc(Y)}.`) + (R.topMarks && R.topMarks.length ? sh("What earns your top marks") + mFindings(R.topMarks, "") : "") + (R.consistency && R.consistency.length ? sh("Safe bets vs. wild cards") + mFindings(R.consistency, "") : "");
   if (tab === "threads") return mThreads(R.threads, `No run of films by one person began in ${esc(Y)}.`);
-  if (tab === "habits") return sh(`Habits in ${esc(Y)}`) + mFindings(R.habits, `${esc(Y)} was much like your other years.`);
+  if (tab === "habits") return sh(`Habits in ${esc(Y)}`) + mFindings(R.habits, `${esc(Y)} was much like your other years.`) + (R.runtime && R.runtime.length ? sh("Runtime & pacing") + mFindings(R.runtime, "") : "");
   const es = lib.entries.filter((e) => e.date.startsWith(Y));
-  return `<p class="lead" style="margin-top:16px">How ${dlink(D.entries(`Diary of ${Y}`, entriesSub(es), es), `${esc(Y)}'s ${plural(es.length, "diary entry", "diary entries")}`)} compared with the rest of your diary.</p>` +
+  return (R.portrait ? `<p class="note" style="margin:0 0 12px;color:var(--ink-2);line-height:1.5">${esc(R.portrait)}</p>` : "") + `<p class="lead" style="margin-top:16px">How ${dlink(D.entries(`Diary of ${Y}`, entriesSub(es), es), `${esc(Y)}'s ${plural(es.length, "diary entry", "diary entries")}`)} compared with the rest of your diary.</p>` +
     (es.length ? `<div class="storyrow" style="margin-top:14px"><button class="btn green" type="button" ${dl(D.story(Y))}>${ICON.next}Play ${esc(Y)} as a story</button>
       <button class="btn" type="button" ${dl(D.share(Y))}>${ICON.share}Share ${esc(Y)} as an image</button></div>` : "") +
     (R.overview.length ? mGlance(R.overview, `${esc(Y)} in short`) : `<div class="empty">Nothing about ${esc(Y)} stands out clearly from your other years yet.</div>`);
