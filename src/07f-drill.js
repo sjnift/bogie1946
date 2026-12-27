@@ -63,6 +63,15 @@ function renderDrillPage() {
       <div class="drill-page wide">${findings(S.trivia || [], "Keep logging to unlock diary trivia.")}</div>`;
     return;
   }
+  if (d.kind === "theatres") {
+    const base = state.mode === "mine" && MY_LIB ? MY_LIB : EXAMPLE_LIB;
+    const L = theatreList(base);
+    $("#hero-title").innerHTML = L ? esc(L.name) : "Theatre archive";
+    $("#hero-sub").textContent = "Your personal ticket-stub archive — cinemas, companions, double bills, and memories.";
+    $("#drillpage").innerHTML = `<div class="drill-bar"><button class="btn small" type="button" data-drillback><span aria-hidden="true">←</span> Back</button></div>
+      <div class="drill-page wide">${theatreArchiveHtml(base, false)}</div>`;
+    return;
+  }
   $("#hero-title").innerHTML = esc(d.title);
   $("#hero-sub").textContent = d.sub || "";
   const { html, hidden } = drillBody(d, state.drillLimit);
