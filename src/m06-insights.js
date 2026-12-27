@@ -2,7 +2,7 @@
 /* ---------- phone: Insights, a study of the diary (worked out in 06k-study.js). The year chips pick all years or
    one; the tabs under them pick a section. ---------- */
 // Back in time (06r-asof) is the second tab, for all years and for a year (moved from Stats › People, 5 Nov 2026)
-const INS_TABS = [["overview", "In short"], ["asof", "Back in time"], ["chapters", "Chapters"], ["months", "Months"], ["studios", "Studios"], ["taste", "Taste"], ["people", "People"], ["blind", "Blind spots"], ["ratings", "Ratings"], ["threads", "Threads"], ["habits", "Habits"]];
+const INS_TABS = [["overview", "In short"], ["asof", "Back in time"], ["chapters", "Chapters"], ["months", "Months"], ["studios", "Studios"], ["taste", "Taste"], ["people", "People"], ["blind", "Blind spots"], ["ratings", "Ratings"], ["threads", "Threads"], ["habits", "Habits"], ["trivia", "Trivia"]];
 const YEAR_TABS = [["overview", "In short"], ["asof", "Back in time"], ["apart", "Stood out"], ["studios", "Studios"], ["people", "People"], ["ratings", "Ratings"], ["threads", "Threads"], ["habits", "Habits"]];
 // the crowd picked with the chips, or the one with the most scores
 const crowdKey = () => state.crowd || memo("crowd", () => defaultCrowd(state.lib, metaOf));
@@ -32,7 +32,7 @@ function mAllInsights(tab) {
   if (tab === "blind") return mBlindSpots(S.blindSpots);
   if (tab === "ratings") return mRatings(S.ratings) + (S.contrarian && S.contrarian.length ? sh("You vs. the crowd over time") + mFindings(S.contrarian, "") : "") + (S.topMarks && S.topMarks.length ? sh("What earns your top marks") + mFindings(S.topMarks, "") : "") + (S.consistency && S.consistency.length ? sh("Safe bets vs. wild cards") + mFindings(S.consistency, "") : "") + (S.spread && S.spread.length ? sh("Rating spread & rarest stars") + mFindings(S.spread, "") : "");
   if (tab === "threads") return mThreads(S.threads);
-  if (tab === "habits") return sh("Habits, and what they say") + mFindings(S.habits, "No habit stands out clearly yet.") + (S.runtime && S.runtime.length ? sh("Runtime & pacing") + mFindings(S.runtime, "") : "");
+  if (tab === "habits") return sh("Habits, and what they say") + mFindings(S.habits, "No habit stands out clearly yet.") + (S.runtime && S.runtime.length ? sh("Runtime & pacing") + mFindings(S.runtime, "") : ""); if (tab === "trivia") return sh("Diary trivia") + mFindings(S.trivia || [], "Keep logging to unlock diary trivia.");
   const intro = `<p class="lead" style="margin-top:16px">A study of ${dlink(D.entries("Your diary", entriesSub(lib.entries), lib.entries), plural(S.n.entries, "diary entry", "diary entries"))}, ${fmtDate(S.n.from)} to ${fmtDate(S.n.to)}. Only clear patterns are reported; tap any of them to see the films behind it.</p>`;
   return intro + (S.portrait ? '<p class="note" style="margin:0 0 12px;color:var(--ink-2);line-height:1.5">' + esc(S.portrait) + '</p>' : '') + (S.overview.length ? mGlance(S.overview, "In short") : `<div class="empty">No clear patterns yet. They'll show as your diary grows.</div>`);
 }
