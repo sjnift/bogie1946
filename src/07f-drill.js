@@ -55,6 +55,14 @@ function renderDrillPage() {
       <div class="drill-page wide">${diaryBlockD(s)}</div>`;
     return;
   }
+  if (d.kind === "trivia") {
+    const S = desktopStudy();
+    $("#hero-title").innerHTML = "Diary trivia";
+    $("#hero-sub").textContent = "Odd coincidences, records, and quirks hidden in your watch dates.";
+    $("#drillpage").innerHTML = `<div class="drill-bar"><button class="btn small" type="button" data-drillback><span aria-hidden="true">←</span> Back</button></div>
+      <div class="drill-page wide">${findings(S.trivia || [], "Keep logging to unlock diary trivia.")}</div>`;
+    return;
+  }
   $("#hero-title").innerHTML = esc(d.title);
   $("#hero-sub").textContent = d.sub || "";
   const { html, hidden } = drillBody(d, state.drillLimit);
