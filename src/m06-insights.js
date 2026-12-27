@@ -40,7 +40,7 @@ const go = '<span class="go" aria-hidden="true">&nbsp;›</span>';
 // sentences that open the data they describe
 const mLines = (lines, mark) => lines.length ? `<div class="lines">${lines.map((l) => `<div class="tline"><span class="mk ${l.dir || ""}" aria-hidden="true">${mark(l)}</span><span>${dline(l.to, esc(l.text))}</span></div>`).join("")}</div>` : "";
 // findings: a short name over the sentence that opens its films
-const mFindings = (list, empty) => list.length ? `<div class="finds">${list.map((f) => `<div class="find">${f.big ? `<span class="fk">${esc(f.big)}</span>` : ""}${dline(f.to, esc(f.text))}</div>`).join("")}</div>`
+const mFindings = (list, empty) => list.length ? `<div class="finds">${list.map((f) => `<div class="find">${f.big ? `<span class="fk">${esc(f.big)}</span>` : ""}${f.parts ? f.parts.map((p) => p.to ? dlink(p.to, esc(p.text)) : esc(p.text)).join("") : dline(f.to, esc(f.text))}</div>`).join("")}</div>`
   : `<div class="empty">${empty}</div>`;
 // posters that open their films
 const mPosters = (items, cap) => `<div class="pgrid">${items.map((x) => `<button class="pitem" type="button" ${dl(D.film(x.f))}>${poster(x.f)}${cap(x)}</button>`).join("")}</div>`;
