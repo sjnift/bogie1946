@@ -19,7 +19,7 @@
 .status.err { color: var(--danger); }
 .tmdb-link { font-size: 12px; font-weight: 500; color: var(--muted); text-decoration: none; white-space: nowrap; margin-left: 4px; }
 .tmdb-link:hover { color: var(--gold-ink); }
-.linkish { all: unset; cursor: pointer; color: var(--gold-ink); text-decoration: underline; text-underline-offset: 2px; }
+.linkish { all: unset; cursor: pointer; color: var(--gold-ink); text-decoration: none; }
 .linkish:focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 2px; }
 .src-tag {
   display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px;
@@ -39,7 +39,7 @@
 .site-in { display: grid; gap: 10px; }
 /* the owner's way in, folded away for everyone else */
 .site-open > .site-in.owner-open:not([open]) { border: 0; background: none; padding: 10px 0 2px; }
-.owner-open > summary { cursor: pointer; color: var(--ink-2); font-size: 14px; width: fit-content; } .try-example { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); } .try-example a, footer a { color: var(--gold-ink); }
+.owner-open > summary { cursor: pointer; color: var(--ink-2); font-size: 14px; width: fit-content; } .try-example { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); } .try-example a, footer a { color: var(--gold-ink); text-decoration: none; }
 .owner-open > summary:hover { color: var(--gold-ink); }
 .owner-open[open] > summary { color: var(--ink); font-weight: 600; }
 .site-open > .site-in.owner-open[open] { border-color: var(--line); background: var(--surface); }
@@ -58,9 +58,9 @@
 .site-form { display: grid; gap: 10px; margin-top: 8px; }
 .site-form label.status { margin-bottom: -6px; }
 .site-help .steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 13.5px; }
-.note .lb-go { color: var(--gold-ink); text-decoration: none; } .note .lb-go:hover { text-decoration: underline; }
+.note .lb-go { color: var(--gold-ink); text-decoration: none; }
 .lb-steps { margin: 4px 0 12px; padding-left: 20px; display: grid; gap: 4px; font-size: 13.5px; color: var(--ink-2); }
-.site-help a, .site-in .status a { color: var(--gold-ink); }
+.site-help a, .site-in .status a { color: var(--gold-ink); text-decoration: none; }
 
 /* ---------- credit sections ---------- */
 main { padding-block: 8px 64px; }
@@ -137,6 +137,8 @@ main { padding-block: 8px 64px; }
 .finding:last-child { border-bottom: 0; padding-bottom: 0; }
 .finding .fk { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-ink); }
 .finding .ft { font-size: 15.5px; color: var(--ink); }
+.finding .ft .dlink { color: var(--gold-ink); }
+.finding .ft .dlink:hover { color: var(--ink); }
 @media (max-width: 620px) { .finding { grid-template-columns: minmax(0, 1fr); } }
 .ch-strip { position: relative; height: 26px; margin: 4px 0 30px; border-radius: 6px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
 .ch-strip .seg { all: unset; position: absolute; top: 3px; bottom: 3px; border-radius: 4px; cursor: pointer; background: var(--gold); min-width: 4px; }
@@ -175,7 +177,7 @@ main { padding-block: 8px 64px; }
 .rv-text p { margin: 0 0 .8em; } .rv-text p:last-child { margin-bottom: 0; }
 .rv-text blockquote { margin: .3em 0 .8em; padding-left: 12px; border-left: 2px solid var(--line); color: var(--ink-2); }
 .rv-text ul, .rv-text ol { margin: .3em 0 .8em; padding-left: 1.3em; }
-.rv-text a { color: var(--gold-ink); }
+.rv-text a { color: var(--gold-ink); text-decoration: none; }
 .rv-text.clamp.short { max-height: 4.8em; }
 .review.short { grid-template-columns: 56px minmax(0, 1fr); gap: 16px; padding: 14px 0; }
 .review.short .rv-art .art { padding: 5px; }
@@ -392,14 +394,10 @@ dialog::backdrop { background: rgba(10, 6, 12, .6); }
 /* ---------- links into the data ---------- */
 /* A number that opens its data carries a fine gold underline (none in tables); in a sentence the link is simply gold,
    and names, titles and tags read as what they are. */
-.dlink { all: unset; cursor: pointer; text-decoration: underline 1px; text-underline-offset: 4px;
-  text-decoration-color: color-mix(in srgb, var(--gold) 40%, transparent); transition: color .15s, text-decoration-color .15s; }
-.dlink:hover { color: var(--gold-ink); text-decoration-color: var(--gold-ink); }
-.sub .dlink, .lead .dlink, .status .dlink, .hint .dlink, .tile .foot .dlink, .lookup p .dlink, .legend .dlink, .decade .lbl .dlink, .trend-lines .dlink,
-  .wtops .dlink, .wgone .dlink, .row-h .dlink, .ptc .dlink {
-  color: var(--gold-ink); text-decoration-color: transparent; }
-.sub .dlink:hover, .lead .dlink:hover, .status .dlink:hover, .hint .dlink:hover, .tile .foot .dlink:hover, .lookup p .dlink:hover, .legend .dlink:hover,
-  .decade .lbl .dlink:hover, .trend-lines .dlink:hover, .wtops .dlink:hover, .wgone .dlink:hover, .row-h .dlink:hover, .ptc .dlink:hover { text-decoration-color: currentColor; }
+.dlink { all: unset; cursor: pointer; text-decoration: none; transition: color .15s; }
+.dlink:hover { color: var(--gold-ink); }
+.sub .dlink, .lead .dlink, .status .dlink, .hint .dlink, .tile .foot .dlink, .lookup p .dlink, .legend .dlink, .decade .lbl .dlink, .trend-lines .dlink, .wtops .dlink, .wgone .dlink, .row-h .dlink, .ptc .dlink { color: var(--gold-ink); }
+.sub .dlink:hover, .lead .dlink:hover, .status .dlink:hover, .hint .dlink:hover, .tile .foot .dlink:hover, .lookup p .dlink:hover, .legend .dlink:hover, .decade .lbl .dlink:hover, .trend-lines .dlink:hover, .wtops .dlink:hover, .wgone .dlink:hover, .row-h .dlink:hover, .ptc .dlink:hover { color: var(--ink); }
 .rv-title .dlink, .crowd h3 .dlink, .match .score .dlink, .plain-list .dlink { text-decoration: none; }
 .fact .v .dlink, table.data .dlink { text-decoration: none; }
 .fact .v .dlink::after { content: "›"; margin-left: 6px; color: var(--gold-ink); font-weight: 400; }
@@ -422,7 +420,7 @@ button.gcard .go, button.habit .go { color: var(--gold-ink); }
 button.habit { background: none; border-width: 2px 0 0; border-style: solid; border-color: var(--gold); padding: 8px 0 0; margin: 0; border-radius: 0; }
 button.chiplet:hover { border-color: var(--gold); }
 .wordcloud button.w { all: unset; cursor: pointer; color: var(--ink); font-weight: 600; line-height: 1.3; }
-.wordcloud button.w:hover { color: var(--gold-ink); text-decoration: underline; }
+.wordcloud button.w:hover { color: var(--gold-ink); }
 .wordcloud button.w:focus-visible { outline: 2px solid var(--gold-ink); }
 .cal i[data-list] { cursor: pointer; }
 button.pgroup, button.gpair { background: none; border: 0; margin: 0; width: 100%; }
@@ -508,7 +506,7 @@ button.drill-row.name { cursor: pointer; }
 .fc-tags .dlink:hover, .fc-chips .dlink:hover { color: var(--ink); border-color: var(--gold); }
 .fc-links { display: flex; gap: 16px; margin: 0; font-size: 13.5px; }
 .fc-links a { color: var(--gold-ink); text-decoration: none; }
-.fc-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.fc-links a:hover { color: var(--ink); }
 
 /* ---------- search, filmographies, fixing a match, watch next, backups ---------- */
 .search-box { position: sticky; top: -8px; background: var(--surface); padding: 6px 0 10px; z-index: 1; }
@@ -892,7 +890,7 @@ body.empty #settings, body.empty .foot-settings, body.has-diary #btn-import, bod
 .fstrip button:hover, .fstrip button:focus-visible { background: rgba(0, 0, 0, .18); }
 .fpanel { display: grid; gap: 18px; }
 .fp-group h4 { margin: 0 0 8px; font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 500; display: flex; gap: 10px; align-items: baseline; }
-.fp-x { all: unset; cursor: pointer; font-family: var(--sans); letter-spacing: 0; text-transform: none; font-size: 13px; color: var(--gold-ink); text-decoration: underline 1px; text-underline-offset: 3px; }
+.fp-x { all: unset; cursor: pointer; font-family: var(--sans); letter-spacing: 0; text-transform: none; font-size: 13px; color: var(--gold-ink); text-decoration: none; }
 .fp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .fp-mode { display: inline-flex; gap: 2px; margin: 0 0 10px; padding: 2px; border: 1px solid var(--line); border-radius: 999px; }
 .fp-mode button { all: unset; cursor: pointer; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -1096,7 +1094,7 @@ body.empty #settings, body.empty .foot-settings, body.has-diary #btn-import, bod
 .dd-step:disabled { opacity: .35; cursor: default; }
 .dcount { margin: 0; font-size: 13.5px; color: var(--ink-2); }
 .dclear { all: unset; cursor: pointer; margin-left: 8px; color: var(--gold-ink); font-weight: 600; }
-.dclear:hover { text-decoration: underline; } .dclear:focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 2px; }
+.dclear:hover { color: var(--ink); } .dclear:focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 2px; }
 .dtable { --dt: 58px 40px minmax(0, 1fr) 76px 96px 44px 56px; display: grid; }
 .dtable.rw { --dt: 58px 40px minmax(0, 1fr) 76px 96px 44px 64px 56px; }
 .dt-head, .dt-row { display: grid; grid-template-columns: var(--dt); gap: 14px; align-items: center; }
