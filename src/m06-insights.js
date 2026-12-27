@@ -26,15 +26,15 @@ function mAllInsights(tab) {
   if (tab === "asof") return mAsof("all");
   const lib = state.lib, S = allStudy();
   if (tab === "chapters") return mChapters(S.chapters, S.n);
-  if (tab === "months") return mMonthsIns(S.months);
+  if (tab === "months") return mMonthsIns(S.months) + (S.seasonalTaste && S.seasonalTaste.length ? sh("Seasonal taste") + mFindings(S.seasonalTaste, "") : "");
   if (tab === "studios") return sh("Studios") + studiosHtml(lib.films, metaOf, "all", true);
-  if (tab === "taste") return mDrift(S.drift) + (S.worldJourney && S.worldJourney.length ? sh("World-cinema journey") + mFindings(S.worldJourney, "") : ""); if (tab === "people") return mPeople(S.people);
+  if (tab === "taste") return mDrift(S.drift) + (S.worldJourney && S.worldJourney.length ? sh("World-cinema journey") + mFindings(S.worldJourney, "") : ""); if (tab === "people") return mPeople(S.people) + (S.career && S.career.length ? sh("Early vs. late career") + mFindings(S.career, "") : "");
   if (tab === "blind") return mBlindSpots(S.blindSpots);
   if (tab === "ratings") return mRatings(S.ratings) + (S.contrarian && S.contrarian.length ? sh("You vs. the crowd over time") + mFindings(S.contrarian, "") : "") + (S.topMarks && S.topMarks.length ? sh("What earns your top marks") + mFindings(S.topMarks, "") : "") + (S.consistency && S.consistency.length ? sh("Safe bets vs. wild cards") + mFindings(S.consistency, "") : "") + (S.spread && S.spread.length ? sh("Rating spread & rarest stars") + mFindings(S.spread, "") : "");
   if (tab === "threads") return mThreads(S.threads);
   if (tab === "habits") return sh("Habits, and what they say") + mFindings(S.habits, "No habit stands out clearly yet.") + (S.runtime && S.runtime.length ? sh("Runtime & pacing") + mFindings(S.runtime, "") : "");
   const intro = `<p class="lead" style="margin-top:16px">A study of ${dlink(D.entries("Your diary", entriesSub(lib.entries), lib.entries), plural(S.n.entries, "diary entry", "diary entries"))}, ${fmtDate(S.n.from)} to ${fmtDate(S.n.to)}. Only clear patterns are reported; tap any of them to see the films behind it.</p>`;
-  return intro + (S.overview.length ? mGlance(S.overview, "In short") : `<div class="empty">No clear patterns yet. They'll show as your diary grows.</div>`);
+  return intro + (S.portrait ? '<p class="note" style="margin:0 0 12px;color:var(--ink-2);line-height:1.5">' + esc(S.portrait) + '</p>' : '') + (S.overview.length ? mGlance(S.overview, "In short") : `<div class="empty">No clear patterns yet. They'll show as your diary grows.</div>`);
 }
 const go = '<span class="go" aria-hidden="true">&nbsp;›</span>';
 // sentences that open the data they describe
