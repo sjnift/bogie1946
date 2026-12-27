@@ -16,8 +16,8 @@ function insightsScreen() {
     if (!YEAR_TABS.some(([k]) => k === state.yearTab)) state.yearTab = "overview";
     return head + utabs("ytab", YEAR_TABS, state.yearTab) + (state.yearTab === "overview" ? '<div style="display:flex;justify-content:flex-end;margin:6px 0 0"><button class="btn small" type="button" data-act="pdf">Save PDF</button></div>' : '') + mYearInsights(state.scope, state.yearTab);
   }
-  if (!INS_TABS.some(([k]) => k === state.insTab)) state.insTab = "overview";
-  return head + utabs("instab", INS_TABS, state.insTab) + mAllInsights(state.insTab);
+  const tabs = theatreList(state.lib) ? [...INS_TABS, ["theatres", "Theatres"]] : INS_TABS; if (!tabs.some(([k]) => k === state.insTab)) state.insTab = "overview";
+  return head + utabs("instab", tabs, state.insTab) + mAllInsights(state.insTab);
 }
 // most watched as they stood on any day, and who led when; a year starts it at that year's end
 const mAsof = (scope) => state.lib.films.some((f) => metaOf(f))
@@ -32,7 +32,7 @@ function mAllInsights(tab) {
   if (tab === "blind") return mBlindSpots(S.blindSpots);
   if (tab === "ratings") return mRatings(S.ratings) + (S.contrarian && S.contrarian.length ? sh("You vs. the crowd over time") + mFindings(S.contrarian, "") : "") + (S.topMarks && S.topMarks.length ? sh("What earns your top marks") + mFindings(S.topMarks, "") : "") + (S.consistency && S.consistency.length ? sh("Safe bets vs. wild cards") + mFindings(S.consistency, "") : "") + (S.spread && S.spread.length ? sh("Rating spread & rarest stars") + mFindings(S.spread, "") : "");
   if (tab === "threads") return mThreads(S.threads);
-  if (tab === "habits") return sh("Habits, and what they say") + mFindings(S.habits, "No habit stands out clearly yet.") + (S.runtime && S.runtime.length ? sh("Runtime & pacing") + mFindings(S.runtime, "") : ""); if (tab === "trivia") return sh("Diary trivia") + mFindings(S.trivia || [], "Keep logging to unlock diary trivia.");
+  if (tab === "habits") return sh("Habits, and what they say") + mFindings(S.habits, "No habit stands out clearly yet.") + (S.runtime && S.runtime.length ? sh("Runtime & pacing") + mFindings(S.runtime, "") : ""); if (tab === "trivia") return sh("Diary trivia") + mFindings(S.trivia || [], "Keep logging to unlock diary trivia."); if (tab === "theatres") return sh(theatreList(state.lib)?.name || "Theatre archive") + theatreArchiveHtml(state.lib, true);
   const intro = `<p class="lead" style="margin-top:16px">A study of ${dlink(D.entries("Your diary", entriesSub(lib.entries), lib.entries), plural(S.n.entries, "diary entry", "diary entries"))}, ${fmtDate(S.n.from)} to ${fmtDate(S.n.to)}. Only clear patterns are reported; tap any of them to see the films behind it.</p>`;
   return intro + (S.portrait ? '<p class="note" style="margin:0 0 12px;color:var(--ink-2);line-height:1.5">' + esc(S.portrait) + '</p>' : '') + (S.overview.length ? mGlance(S.overview, "In short") : `<div class="empty">No clear patterns yet. They'll show as your diary grows.</div>`);
 }
