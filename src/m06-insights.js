@@ -28,9 +28,9 @@ function mAllInsights(tab) {
   if (tab === "chapters") return mChapters(S.chapters, S.n);
   if (tab === "months") return mMonthsIns(S.months);
   if (tab === "studios") return sh("Studios") + studiosHtml(lib.films, metaOf, "all", true);
-  if (tab === "taste") return mDrift(S.drift); if (tab === "people") return mPeople(S.people);
+  if (tab === "taste") return mDrift(S.drift) + (S.worldJourney && S.worldJourney.length ? sh("World-cinema journey") + mFindings(S.worldJourney, "") : ""); if (tab === "people") return mPeople(S.people);
   if (tab === "blind") return mBlindSpots(S.blindSpots);
-  if (tab === "ratings") return mRatings(S.ratings) + (S.contrarian && S.contrarian.length ? sh("You vs. the crowd over time") + mFindings(S.contrarian, "") : "");
+  if (tab === "ratings") return mRatings(S.ratings) + (S.contrarian && S.contrarian.length ? sh("You vs. the crowd over time") + mFindings(S.contrarian, "") : "") + (S.topMarks && S.topMarks.length ? sh("What earns your top marks") + mFindings(S.topMarks, "") : "") + (S.consistency && S.consistency.length ? sh("Safe bets vs. wild cards") + mFindings(S.consistency, "") : "") + (S.spread && S.spread.length ? sh("Rating spread & rarest stars") + mFindings(S.spread, "") : "");
   if (tab === "threads") return mThreads(S.threads);
   if (tab === "habits") return sh("Habits, and what they say") + mFindings(S.habits, "No habit stands out clearly yet.") + (S.runtime && S.runtime.length ? sh("Runtime & pacing") + mFindings(S.runtime, "") : "");
   const intro = `<p class="lead" style="margin-top:16px">A study of ${dlink(D.entries("Your diary", entriesSub(lib.entries), lib.entries), plural(S.n.entries, "diary entry", "diary entries"))}, ${fmtDate(S.n.from)} to ${fmtDate(S.n.to)}. Only clear patterns are reported; tap any of them to see the films behind it.</p>`;
