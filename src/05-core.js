@@ -272,7 +272,7 @@ function slim(kind, rows) {
     case "ratings": return rows.map((r) => pick(r, [...base, "Rating"]));
     case "reviews": return rows.map((r) => pick(r, [...base, "Date", "Watched Date", "Rating", "Rewatch", "Review", "Tags"]));
     case "likes": return rows.map((r) => pick(r, base));
-    case "watchlist": return rows.map((r) => pick(r, [...base, "Letterboxd URI"]));
+    case "watchlist": return rows.map((r) => pick(r, [...base, "Date", "Letterboxd URI"]));
     default: return rows;
   }
 }
@@ -442,7 +442,7 @@ function buildLibrary(input) {
   const p = rows.profile[0] || {};
   // a film still on the watchlist after it was watched isn't something to watch next
   const watchlistFilms = rows.watchlist.filter((r) => !films.has(keyOf(r))).map((r) => ({ key: filmKey(r.Name, r.Year), name: String(r.Name).trim(), year: parseInt(r.Year, 10) || null,
-    rating: null, liked: false, entries: [], reviews: 0, uri: /^https?:\/\//.test(r["Letterboxd URI"] || "") ? r["Letterboxd URI"] : "", watchlist: true }));
+    rating: null, liked: false, entries: [], reviews: 0, uri: /^https?:\/\//.test(r["Letterboxd URI"] || "") ? r["Letterboxd URI"] : "", watchlist: true, added: r.Date || "" }));
   // your lists (5 Nov 2026), newest first: each film matched to the diary by its title, once a list; a film you haven't
   // seen stands in as a film-like object, one however many lists hold it (the watchlist's own where it's there too).
   // Lists count nothing in the stats: they only say what's in them and how much of it you've seen.
