@@ -54,7 +54,7 @@ function renderInsights() {
 // a sentence that opens the data it describes
 const lineItems = (lines, mark) => `<ul class="trend-lines">${lines.map((l) => `<li><span class="mk" aria-hidden="true">${mark(l)}</span><span>${dline(l.to, esc(l.text))}</span></li>`).join("")}</ul>`;
 // findings: a short name, then the sentence that opens its films
-const findings = (list, empty) => list.length ? `<div class="findings">${list.map((f) => `<div class="finding"><span class="fk">${esc(f.big || "")}</span><span class="ft">${dline(f.to, esc(f.text))}</span></div>`).join("")}</div>`
+const findings = (list, empty) => list.length ? `<div class="findings">${list.map((f) => `<div class="finding"><span class="fk">${esc(f.big || "")}</span><span class="ft">${f.parts ? f.parts.map((p) => p.to ? dlink(p.to, esc(p.text)) : esc(p.text)).join("") : dline(f.to, esc(f.text))}</span></div>`).join("")}</div>`
   : `<div class="empty">${empty}</div>`;
 // a poster that opens its film
 const posterBtn = (f, cap) => `<button class="poster" type="button" ${dl(D.film(f))}>${artHtml(f)}${cap}</button>`;
