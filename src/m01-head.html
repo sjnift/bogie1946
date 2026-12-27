@@ -444,6 +444,14 @@ img.fade.in { opacity: 1; }
 .dd-opt[aria-checked="true"]::after { content: "✓"; }
 .dd-opt .stars { color: var(--green); }
 .dd-h { padding: 10px 12px 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.dd-eye { flex: 0 0 auto; opacity: .85; }
+.dd-range { display: grid; gap: 8px; padding: 6px 12px 8px; }
+.dd-rrow { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.dd-rlbl { width: 38px; }
+.dd-rrow .stars { min-width: 82px; text-align: center; color: var(--green); font-size: 15px; }
+.dd-step { all: unset; cursor: pointer; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font-size: 17px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+.dd-step:active:not(:disabled) { background: var(--surface-3); }
+.dd-step:disabled { opacity: .35; cursor: default; }
 .dcount { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
 .dclear { all: unset; cursor: pointer; margin-left: 6px; color: var(--blue); font-weight: 600; }
 .drow .val { color: var(--ink); font-weight: 700; }
