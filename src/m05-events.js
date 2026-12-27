@@ -255,5 +255,5 @@ async function refreshFeed() {
   render();
   return true;
 }
-init();
+init(); (() => { document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest('[data-act="pdf"]')) window.print(); }); const top = document.getElementById("back-top"); if (top) { top.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" })); window.addEventListener("scroll", () => { top.hidden = window.scrollY < 500; }, { passive: true }); } })();
 </script>
