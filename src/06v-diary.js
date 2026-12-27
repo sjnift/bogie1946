@@ -147,7 +147,7 @@ function diaryMenu(id, focus) {
     if (on) { const o = m.querySelector('[aria-checked="true"]') || m.querySelector(".dd-opt"); if (o) { m.scrollTop = Math.max(0, o.offsetTop - 48); if (focus) o.focus({ preventScroll: true }); } }
   }
 }
-const diaryRedraw = () => SITE_DEVICE === "phone" ? render() : renderSections(STATS);
+const diaryRedraw = () => SITE_DEVICE === "phone" ? render() : (state.page === "drill" && state.drill && state.drill.kind === "diary" ? renderDrillPage() : renderSections(STATS));
 document.addEventListener("click", (e) => {
   const t = e.target.closest && e.target.closest("[data-dmenu],[data-dpick],[data-drange],[data-dmore],[data-dclear]");
   if (!t) { if (DIARY.menu && !(e.target.closest && e.target.closest(".dd"))) diaryMenu(null); return; }
