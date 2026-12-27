@@ -14,7 +14,7 @@ function insightsScreen() {
   if (!lib.entries.length) return head + `<div class="empty" style="padding-top:28px">Insights come from your diary dates, and this diary has none yet.</div>`;
   if (state.scope !== "all") {
     if (!YEAR_TABS.some(([k]) => k === state.yearTab)) state.yearTab = "overview";
-    return head + utabs("ytab", YEAR_TABS, state.yearTab) + mYearInsights(state.scope, state.yearTab);
+    return head + utabs("ytab", YEAR_TABS, state.yearTab) + (state.yearTab === "overview" ? '<div style="display:flex;justify-content:flex-end;margin:6px 0 0"><button class="btn small" type="button" data-act="pdf">Save PDF</button></div>' : '') + mYearInsights(state.scope, state.yearTab);
   }
   if (!INS_TABS.some(([k]) => k === state.insTab)) state.insTab = "overview";
   return head + utabs("instab", INS_TABS, state.insTab) + mAllInsights(state.insTab);
