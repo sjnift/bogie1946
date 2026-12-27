@@ -1109,8 +1109,23 @@ body.nodata .hero .avatar svg { width: 40px; height: 40px; color: var(--green); 
 .th-special p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
 .th-count { margin: 0; font-size: 13px; color: var(--muted); }
 .th-grid { display: grid; gap: 8px; }
-.th-card { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 36px 42px minmax(0, 1fr); gap: 10px; align-items: start; padding: 11px 12px; border: 1px solid var(--line); border-left: 3px solid var(--green-mark); border-radius: 12px; background: var(--surface); }
-.th-card:active { background: var(--surface-2); }
+.th-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; border: 1px solid var(--line); border-left: 3px solid var(--green-mark); border-radius: 12px; background: var(--surface); }
+.th-card-go { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 36px 42px minmax(0, 1fr); gap: 10px; align-items: start; padding: 11px 12px; }
+.th-card-go:active { background: var(--surface-2); border-radius: 12px; }
+.th-edit-btn { all: unset; cursor: pointer; margin: 10px 10px 0 0; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); font-size: 12px; font-weight: 600; }
+.th-special-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.th-special-h .th-edit-btn { margin: 0; }
+.th-form { padding: 12px; border: 1px solid var(--green-mark); border-radius: 12px; background: var(--surface-2); display: grid; gap: 10px; }
+.th-fhead { font-size: 14px; font-weight: 700; color: var(--green); }
+.th-fgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.th-field { display: grid; gap: 4px; }
+.th-field span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.th-field input, .th-field textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; }
+.th-checks { display: flex; flex-wrap: wrap; gap: 12px; font-size: 14px; color: var(--ink-1); }
+.th-checks label { display: inline-flex; align-items: center; gap: 6px; }
+.th-factions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.th-btn-save { all: unset; cursor: pointer; padding: 7px 14px; border-radius: 999px; background: var(--green); color: #0a1410; font-size: 13px; font-weight: 700; }
+.th-danger { color: #f28b82; border-color: color-mix(in srgb, #f28b82 40%, var(--line-2)); }
 .th-num { font-size: 11px; font-weight: 600; color: var(--muted); padding-top: 3px; }
 .th-main { display: grid; gap: 5px; min-width: 0; }
 .th-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
