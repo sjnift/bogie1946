@@ -710,10 +710,10 @@ details.owner-open:not([open]) { background: none; box-shadow: none; padding: 4p
 /* ---------- links into the data ---------- */
 /* A number that opens its data carries a faint underline (none in tables); in a sentence the link is white
    and bold against the grey text, as Letterboxd does it; tags are pills. */
-.dlink { all: unset; cursor: pointer; text-decoration: underline 1px; text-underline-offset: 4px;
-  text-decoration-color: color-mix(in srgb, var(--ink-2) 45%, transparent); -webkit-tap-highlight-color: transparent; }
+.dlink { all: unset; cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .mtable .dlink, .crow .dlink, .yrow .dlink, .gshare .dlink { text-decoration: none; }
 .dlink:active { color: var(--green); }
+.find .dlink { color: var(--blue); }
 .status .dlink, .ptc .dlink, .lead .dlink, .tline .dlink, .legend .dlink, .fc-dir .dlink, .mrev .t .dlink, .note .dlink, .wgone .dlink { text-decoration: none; color: var(--ink); font-weight: 650; }
 .fc-tags, .fc-chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .fc-tags { margin-top: 8px !important; }
