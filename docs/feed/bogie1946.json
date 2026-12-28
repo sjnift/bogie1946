@@ -2,6 +2,19 @@
  "user": "bogie1946",
  "items": [
   {
+   "guid": "letterboxd-watch-1659493491",
+   "title": "Easy Living",
+   "year": 1937,
+   "watched": "2026-12-28",
+   "logged": "2026-12-27",
+   "rating": 3,
+   "rewatch": false,
+   "liked": false,
+   "tmdb": 80364,
+   "review": "",
+   "link": "https://letterboxd.com/bogie1946/film/easy-living/"
+  },
+  {
    "guid": "letterboxd-watch-1656717481",
    "title": "Holiday Affair",
    "year": 1949,
