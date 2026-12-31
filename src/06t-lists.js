@@ -28,24 +28,24 @@ function listsLine(lists) {
   return `${plural(lists.length, "list")} holding ${plural(all.size, "film")}: you've seen ${fmtN(seen)} of them (${Math.round(seen / Math.max(1, all.size) * 100)}%).`;
 }
 /* ---------- Personal Theatre Archive (editorial poster wall + minimal toolbar + detail popup, editable when unlocked) ---------- */
-const THEATRE = { tab: "archive", q: "", venue: "", person: "", tag: "all", sort: "recent", open: null, edit: null, editDesc: false };
+const THEATRE = { tab: "archive", q: "", year: "", venue: "", person: "", tag: "all", sort: "recent", open: null, edit: null, editDesc: false };
 const THEATRE_BOOKINGS = [
-  { t: "dunepartthree", y: 2026, d: "24 Dec 2026", v: "PVR Priya IMAX, Delhi", p: "₹530 (paid ₹128.65)", imax: 1, db: 1 },
+  { t: "dunepartthree", y: 2026, d: "24 Dec 2026", v: "PVR Priya, Delhi", p: "₹530 (paid ₹128.65)", imax: 1, db: 1 },
   { t: "king", y: 2026, d: "24 Dec 2026", v: "Miraj Maximum, Gurgaon", p: "₹500 (paid ₹94.40)", db: 1 },
   { t: "ramayana", y: 2026, d: "24 Nov 2026", v: "PVR MGF, Gurgaon", p: "₹396 for 4 (paid ₹485.68)" },
    { t: "ramayanariseofalegend", y: 2026, d: "24 Nov 2026", v: "PVR MGF, Gurgaon", p: "₹396 for 4 (paid ₹485.68)" },
   { t: "martysupreme", y: 2025, d: "27 Jan 2026", v: "PVR Select Citywalk, Delhi", p: "₹447 for 3 (paid ₹400.88)" },
-  { t: "avatarfireandash", y: 2025, d: "31 Dec 2025", v: "PVR Priya IMAX, Delhi", p: "₹470 (paid ₹87.32)", imax: 1 },
+  { t: "avatarfireandash", y: 2025, d: "31 Dec 2025", v: "PVR Priya, Delhi", p: "₹470 (paid ₹87.32)", imax: 1 },
   { t: "dhurandhar", y: 2025, d: "9 Dec 2025", v: "Delite Cinema, Delhi", p: "₹315 for 3 (paid ₹318.85)" },
-  { t: "onebattleafteranother", y: 2025, d: "30 Sep 2025", v: "PVR Priya IMAX, Delhi", p: "₹996 for 4 (paid ₹1,137.60)", imax: 1 },
-  { t: "weapons", y: 2025, d: "12 Aug 2025", v: "PVR Anupam, Delhi", p: "₹198 for 2 (paid ₹193.34)" },
+  { t: "onebattleafteranother", y: 2025, d: "30 Sep 2025", v: "PVR Priya, Delhi", p: "₹996 for 4 (paid ₹1,137.60)", imax: 1 },
+  { t: "weapons", y: 2025, d: "12 Aug 2025", v: "PVR Anupam Saket, Delhi", p: "₹198 for 2 (paid ₹193.34)" },
   { t: "finaldestinationbloodlines", y: 2025, d: "20 May 2025", v: "INOX AIPL Joy Street, Gurgaon", p: "" },
-  { t: "sinners", y: 2025, d: "22 Apr 2025", v: "PVR Select Citywalk IMAX, Delhi", p: "₹597 for 3 (paid ₹689.04)", imax: 1 },
-  { t: "duneparttwo", y: 2024, d: "29 Feb 2024", v: "PVR Priya IMAX, Delhi", p: "₹500 for 2 (paid ₹584.96)", imax: 1 },
+  { t: "sinners", y: 2025, d: "22 Apr 2025", v: "PVR Select Citywalk, Delhi", p: "₹597 for 3 (paid ₹689.04)", imax: 1 },
+  { t: "duneparttwo", y: 2024, d: "29 Feb 2024", v: "PVR Priya, Delhi", p: "₹500 for 2 (paid ₹584.96)", imax: 1 },
   { t: "veerzaara", y: 2004, d: "14 Feb 2024", v: "PVR Promenade, Delhi", p: "₹112 (paid ₹135.52)" },
   { t: "animal", y: 2023, d: "1 Dec 2023", v: "Miraj Maximum, Gurgaon", p: "₹1,050 for 3 (paid ₹1,205.76)" },
-  { t: "jawan", y: 2023, d: "9 Sep 2023", v: "PVR Priya IMAX, Delhi", p: "₹450 (paid ₹511.36)", imax: 1 },
-  { t: "oppenheimer", y: 2023, d: "9 Aug 2023", v: "PVR Priya IMAX, Delhi", p: "₹200 (paid ₹231.86)", imax: 1 },
+  { t: "jawan", y: 2023, d: "9 Sep 2023", v: "PVR Priya, Delhi", p: "₹450 (paid ₹511.36)", imax: 1 },
+  { t: "oppenheimer", y: 2023, d: "9 Aug 2023", v: "PVR Priya, Delhi", p: "₹200 (paid ₹231.86)", imax: 1 },
   { t: "interstellar", y: 2014, d: "18 Jul 2023", v: "PVR Select Citywalk, Delhi", p: "₹150 (paid ₹175.96)" },
   { t: "thedarkknight", y: 2008, d: "17 Jul 2023", v: "PVR Select Citywalk, Delhi", p: "₹150 (paid ₹140.82)" },
   { t: "tar", y: 2022, d: "13 Mar 2023", v: "PVR Select Citywalk, Delhi", p: "₹150 (paid ₹178.32)" },
@@ -58,28 +58,28 @@ const THEATRE_BOOKINGS = [
   { t: "godzillavskong", y: 2021, d: "28 Mar 2021", v: "Cinepolis P&M Mall, Patna", p: "₹920 for 4 (paid ₹956.88)" },
   { t: "shubhmangalzyadasaavdhan", y: 2020, d: "8 Mar 2020", v: "PVR Celebration Mall, Udaipur", p: "₹320 for 2 (paid ₹466.64)" },
   { t: "littlewomen", y: 2019, d: "26 Feb 2020", v: "PVR Logix, Noida", p: "₹368 for 2 (paid ₹424.64)" },
-  { t: "jawaanijaaneman", y: 2020, d: "13 Feb 2020", v: "PVR ECX Chanakyapuri, Delhi", p: "₹460 for 2 (paid ₹68.44)" },
-  { t: "aamis", y: 2019, d: "27 Nov 2019", v: "Cinepolis DLF Place, Saket", p: "₹200 (paid ₹129.50)" },
-  { t: "titanic", y: 1997, d: "24 Oct 2019", v: "Cinepolis DLF Place, Saket", p: "₹112 (paid ₹41.50)" },
+  { t: "jawaanijaaneman", y: 2020, d: "13 Feb 2020", v: "PVR Chanakya, Delhi", p: "₹460 for 2 (paid ₹68.44)" },
+  { t: "aamis", y: 2019, d: "27 Nov 2019", v: "Cinepolis DLF Avenue, Saket", p: "₹200 (paid ₹129.50)" },
+  { t: "titanic", y: 1997, d: "24 Oct 2019", v: "Cinepolis DLF Avenue, Saket", p: "₹112 (paid ₹41.50)" },
   { t: "joker", y: 2019, d: "11 Oct 2019", v: "Cinepolis P&M Mall, Patna", p: "₹750 for 3 (paid ₹613.28)" },
   { t: "freesolo", y: 2018, d: "15 Apr 2019", v: "PVR MGF, Gurgaon", p: "₹253 (paid ₹290.76)" },
   { t: "superdeluxe", y: 2019, d: "1 Apr 2019", v: "PVR MGF, Gurgaon", p: "₹184 (paid ₹210.96)" },
-  { t: "gullyboy", y: 2019, d: "22 Feb 2019", v: "PVR Anupam, Delhi", p: "₹276 for 2 (paid ₹316.12)" },
-  { t: "spidermanintothespiderverse", y: 2018, d: "14 Dec 2018", v: "PVR Anupam, Delhi", p: "₹350 for 2 (paid ₹226.92)" },
-  { t: "andhadhun", y: 2018, d: "5 Oct 2018", v: "PVR Anupam, Delhi", p: "₹130 (paid ₹150.06)" },
-  { t: "manmarziyaan", y: 2018, d: "14 Sep 2018", v: "PVR Anupam, Delhi", p: "₹260 for 2 (paid ₹300.12)" },
-  { t: "missionimpossiblefallout", y: 2018, d: "2 Aug 2018", v: "PVR Plaza-CP, Delhi", p: "₹175 (paid ₹208.04)" },
+  { t: "gullyboy", y: 2019, d: "22 Feb 2019", v: "PVR Anupam Saket, Delhi", p: "₹276 for 2 (paid ₹316.12)" },
+  { t: "spidermanintothespiderverse", y: 2018, d: "14 Dec 2018", v: "PVR Anupam Saket, Delhi", p: "₹350 for 2 (paid ₹226.92)" },
+  { t: "andhadhun", y: 2018, d: "5 Oct 2018", v: "PVR Anupam Saket, Delhi", p: "₹130 (paid ₹150.06)" },
+  { t: "manmarziyaan", y: 2018, d: "14 Sep 2018", v: "PVR Anupam Saket, Delhi", p: "₹260 for 2 (paid ₹300.12)" },
+  { t: "missionimpossiblefallout", y: 2018, d: "2 Aug 2018", v: "PVR Plaza, CP, Delhi", p: "₹175 (paid ₹208.04)" },
   { t: "avengersinfinitywar", y: 2018, d: "27 Apr 2018", v: "PVR Promenade, Delhi", p: "₹880 for 2 (paid ₹696.08)" },
-  { t: "thepost", y: 2017, d: "23 Jan 2018", v: "PVR Anupam, Delhi", p: "₹300 for 2 (paid ₹216.08)" },
+  { t: "thepost", y: 2017, d: "23 Jan 2018", v: "PVR Anupam Saket, Delhi", p: "₹300 for 2 (paid ₹216.08)" },
   { t: "tigerzindahai", y: 2017, d: "29 Dec 2017", v: "Regent Theatre, Patna", p: "₹480 for 3 (paid ₹557.88)" },
-  { t: "newton", y: 2017, d: "24 Sep 2017", v: "PVR Anupam, Delhi", p: "₹350 for 2 (paid ₹243.08)" },
-  { t: "it", y: 2017, d: "18 Sep 2017", v: "PVR Anupam, Delhi", p: "₹300 for 2 (paid ₹216.08)" },
-  { t: "jabharrymetsejal", y: 2017, d: "4 Aug 2017", v: "PVR Plaza-CP, Delhi", p: "₹400 (paid ₹334.04)" },
+  { t: "newton", y: 2017, d: "24 Sep 2017", v: "PVR Anupam Saket, Delhi", p: "₹350 for 2 (paid ₹243.08)" },
+  { t: "it", y: 2017, d: "18 Sep 2017", v: "PVR Anupam Saket, Delhi", p: "₹300 for 2 (paid ₹216.08)" },
+  { t: "jabharrymetsejal", y: 2017, d: "4 Aug 2017", v: "PVR Plaza, CP, Delhi", p: "₹400 (paid ₹334.04)" },
   { t: "dunkirk", y: 2017, d: "22 Jul 2017", v: "Cinepolis P&M Mall, Patna", p: "₹400 for 2 (paid ₹363.72)" },
   { t: "jaggajasoos", y: 2017, d: "15 Jul 2017", v: "Regent Theatre, Patna", p: "₹280 for 2 (paid ₹180.12)" },
-  { t: "raees", y: 2017, d: "25 Jan 2017", v: "PVR Plaza-CP, Delhi", p: "₹375 (paid ₹404.76)" },
-  { t: "lalaland", y: 2016, d: "19 Dec 2016", v: "PVR Anupam, Delhi", p: "₹150 for 2 (paid ₹134.52)" },
-  { t: "fantasticbeastsandwheretofindthem", y: 2016, d: "24 Nov 2016", v: "PVR Plaza-CP, Delhi", p: "₹350 for 2 (paid ₹309.52)" },
+  { t: "raees", y: 2017, d: "25 Jan 2017", v: "PVR Plaza, CP, Delhi", p: "₹375 (paid ₹404.76)" },
+  { t: "lalaland", y: 2016, d: "19 Dec 2016", v: "PVR Anupam Saket, Delhi", p: "₹150 for 2 (paid ₹134.52)" },
+  { t: "fantasticbeastsandwheretofindthem", y: 2016, d: "24 Nov 2016", v: "PVR Plaza, CP, Delhi", p: "₹350 for 2 (paid ₹309.52)" },
   { t: "pk", y: 2014, d: "19 Dec 2014", v: "Mona 70mm, Patna", p: "₹280 for 2 (paid ₹313.70)" },
 ];
 const THEATRE_WATCH_YEAR = {
@@ -105,18 +105,69 @@ const theatreId = (k) => `th_${hash32(String(k || "")).toString(36)}`;
 function theatreEdits() { if (typeof store === "undefined" || typeof KEYS === "undefined") return { byKey: new Map(), added: [], desc: null }; const u = theatreUser(), logs = store.get(KEYS.logs, []) || []; const byKey = new Map(), added = []; let desc = null; for (const x of logs) { if (!x || x.deleted) continue; if (x.user && u && x.user.toLowerCase() !== u) continue; if (x.kind === "theatre-desc") desc = x; else if (x.kind === "theatre") { if (x.added) added.push(x); else if (x.k) byKey.set(x.k, x); } } return { byKey, added, desc }; }
 function theatreSaveRec(rec) { const next = mergeLogs(store.get(KEYS.logs, []) || [], [rec]); store.set(KEYS.logs, next); store.flush(); theatreRedraw(); }
 function normVenue(raw) {
-  const s = String(raw || "").replace(/\(.*?\)/g, "").replace(/\b(shayad|maybe|approx)\b/gi, "").replace(/[.,;:\s]+$/g, "").trim();
+  let s = String(raw || "").replace(/\(.*?\)/g, "").replace(/\b(shayad|maybe|approx|imax)\b/gi, "").replace(/[.,;:\s]+$/g, "").replace(/\s{2,}/g, " ").trim();
   if (!s) return "";
-  if (/,/.test(s)) return s;
-  if (/cinepolis/i.test(s)) return "Cinepolis";
-  if (/mona/i.test(s)) return "Mona";
-  if (/regent/i.test(s)) return "Regent";
+  if (/anupam|pvr\s*saket/i.test(s)) return "PVR Anupam Saket, Delhi";
   if (/select\s*city/i.test(s)) return "PVR Select Citywalk, Delhi";
+  if (/priya/i.test(s)) return "PVR Priya, Delhi";
+  if (/plaza\s*[-,]?\s*cp|cp\s*plaza|pv\s*plaza/i.test(s)) return "PVR Plaza, CP, Delhi";
+  if (/chanakya/i.test(s)) return "PVR Chanakya, Delhi";
+  if (/promenade/i.test(s)) return "PVR Promenade, Delhi";
+  if (/mgf/i.test(s)) return "PVR MGF, Gurgaon";
+  if (/logix/i.test(s)) return "PVR Logix, Noida";
+  if (/celebration\s*mall/i.test(s)) return "PVR Celebration Mall, Udaipur";
+  if (/pvr.*ghaziabad/i.test(s)) return "PVR, Ghaziabad";
+  if (/ghaziabad/i.test(s)) return "Ghaziabad";
+  if (/aipl|joy\s*street/i.test(s)) return "INOX AIPL Joy Street, Gurgaon";
+  if (/dlf\s*(avenue|place)/i.test(s)) return "Cinepolis DLF Avenue, Saket";
+  if (/v3s|fun\s*cinema/i.test(s)) return "Cinepolis V3S Mall, Delhi";
+  if (/cinepolis/i.test(s)) return "Cinepolis P&M Mall, Patna";
+  if (/mona|eliphistone|elphinstone/i.test(s)) return "Mona 70mm, Patna";
+  if (/regent/i.test(s)) return "Regent Theatre, Patna";
+  if (/delite/i.test(s)) return "Delite Cinema, Delhi";
+  if (/miraj/i.test(s)) return "Miraj Maximum, Gurgaon";
+  if (/,/.test(s)) return s;
   if (/\bpvr\b/i.test(s)) return "PVR";
   if (/\binox\b/i.test(s)) return "INOX";
   return s.split(/\s+/).map((w) => w.length <= 3 && /^[a-z]+$/i.test(w) && /^(ihc|iic|pvr|afd|cp)$/i.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1).toLowerCase()).join(" ");
 }
-function splitPeopleList(txt) { const skipName = new Set(["me", "and", "with", "at", "in", "on", "the", "others", "maybe", "approx", "group", "first", "cinema", "theatre", "cinepolis", "mona", "regent", "pvr", "imax"]); const out = [], cleaned = String(txt || "").replace(/\(.*?\)/g, ""); for (const part of cleaned.split(/[,&+/]|\band\b/i)) { const w = part.trim().replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, ""); if (!w || w.length < 2 || w.length > 22 || skipName.has(w.toLowerCase())) continue; const norm = w[0].toUpperCase() + w.slice(1).toLowerCase(); if (!out.includes(norm)) out.push(norm); } return out; }
+const TH_PERSON_ALIAS = { akki: "Akshay", akshaypg: "Akshay", aand: "Anand", shreyeshkr: "Shreyesh" };
+const TH_KNOWN_PEOPLE = ["akshay", "akki", "mayur", "ashu", "vishal", "rishi", "yashu", "anand", "aand", "sumit", "shantanu", "abhishek", "gaurav", "rishabh", "mubba", "varun", "mayank", "shreyeshkr"];
+function splitPeopleList(txt) {
+  const skipName = new Set(["me", "and", "with", "at", "in", "on", "the", "others", "maybe", "approx", "group", "first", "solo", "film", "alone", "peoplealone", "cinema", "theatre", "cinepolis", "mona", "regent", "pvr", "imax", "two", "guys", "from", "mac", "animation", "pg", "his", "friends", "not", "sure", "check", "confusion", "left", "after", "half", "jnu", "delhi", "once", "twice", "watched", "times", "same", "day", "double", "bill", "re", "release", "tamil", "hindi", "dubbed"]);
+  const out = [], cleaned = String(txt || "").replace(/\(.*?\)/g, "");
+  for (const part of cleaned.split(/[,&+/]|\band\b/i)) {
+    const raw = part.trim().replace(/\bpg\b/gi, "").replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, "").trim();
+    if (!raw || raw.length < 2) continue;
+    const low = raw.toLowerCase();
+    if (skipName.has(low)) continue;
+    if (/\s/.test(raw) && !/^raja\s+bhayia$/i.test(raw)) {
+      for (const tok of raw.split(/\s+/)) {
+        const tl = tok.toLowerCase();
+        if (skipName.has(tl) || tok.length < 2) continue;
+        if (TH_KNOWN_PEOPLE.includes(tl)) {
+          const norm = TH_PERSON_ALIAS[tl] || (tok[0].toUpperCase() + tok.slice(1).toLowerCase());
+          if (!out.includes(norm)) out.push(norm);
+        }
+      }
+      continue;
+    }
+    if (raw.length > 22) continue;
+    const key = low.replace(/\s+/g, "");
+    const norm = TH_PERSON_ALIAS[key] || raw.split(/\s+/).map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+    if (!out.includes(norm)) out.push(norm);
+  }
+  return out;
+}
+function extractWatchYear(dateLabel) {
+  if (!dateLabel) return null;
+  if (/\b216\b|\b206\b/.test(dateLabel)) return 2016;
+  const dmy = dateLabel.match(/\b\d{1,2}\/\d{1,2}\/(\d{2,4})\b/);
+  if (dmy) { const y = dmy[1].length === 2 ? 2000 + +dmy[1] : +dmy[1]; return y >= 2012 ? y : null; }
+  const y4 = dateLabel.match(/\b(20\d{2})\b/);
+  if (y4) { const y = +y4[1]; return y >= 2012 ? y : null; }
+  return null;
+}
 function parseTheatreItems(L, lib) {
   const edits = theatreEdits();
   const byDate = new Map();
@@ -127,7 +178,7 @@ function parseTheatreItems(L, lib) {
   const rPeople = new RegExp("people\\s*[-:]\\s*(.+?)" + stop, "i");
   const rShow = new RegExp("show\\s*time\\s*[-:]\\s*(.+?)" + stop, "i");
   const rPrice = new RegExp("ticket\\s*price\\s*[-:]\\s*(.+?)" + stop, "i");
-  const genericVenues = new Set(["", "PVR", "Cinepolis", "INOX", "Mona", "Regent", "Select Citywalk IMAX"]);
+  const genericVenues = new Set(["", "PVR", "Cinepolis", "INOX", "Mona", "Regent", "Select Citywalk IMAX", "Cinepolis P&M Mall, Patna", "Mona 70mm, Patna", "Regent Theatre, Patna"]);
   const out = [];
   for (const x of L.items) {
     const f = x.f, note = x.note || "", ov = edits.byKey.get(f.key);
@@ -140,12 +191,22 @@ function parseTheatreItems(L, lib) {
     const mV = note.match(rVenue);
     if (mV) venue = normVenue(mV[1]);
     else if (/select\s*city/i.test(note)) venue = "PVR Select Citywalk, Delhi";
-    else if (/cinepolis/i.test(note)) venue = "Cinepolis";
-    else if (/regent\s*patna|\bregent\b/i.test(note)) venue = "Regent";
-    else if (/\bmona\b/i.test(note)) venue = "Mona";
+    else if (/dlf\s*(avenue|place)/i.test(note)) venue = "Cinepolis DLF Avenue, Saket";
+    else if (/chanakya/i.test(note)) venue = "PVR Chanakya, Delhi";
+    else if (/anupam|pvr\s*saket/i.test(note)) venue = "PVR Anupam Saket, Delhi";
+    else if (/plaza\s*[-,]?\s*cp|cp\s*plaza|pv\s*plaza/i.test(note)) venue = "PVR Plaza, CP, Delhi";
+    else if (/v3s|fun\s*cinema/i.test(note)) venue = "Cinepolis V3S Mall, Delhi";
+    else if (/cinepolis/i.test(note)) venue = "Cinepolis P&M Mall, Patna";
+    else if (/regent/i.test(note)) venue = "Regent Theatre, Patna";
+    else if (/\bmona\b|eliphistone|elphinstone/i.test(note)) venue = "Mona 70mm, Patna";
     else if (/\bpvr\b/i.test(note)) venue = "PVR";
     const mP = note.match(rPeople);
-    let people = mP ? splitPeopleList(mP[1]) : (note && /^[a-zA-Z\s,]+$/.test(note) && note.includes(",") && note.length <= 45 ? splitPeopleList(note) : []);
+    let people = mP ? splitPeopleList(mP[1]) : [];
+    if (!people.length && note) {
+      const stripped = note.replace(/\(.*?\)/g, "").trim();
+      if (/^[a-zA-Z\s,]+$/.test(stripped) && stripped.length <= 45) people = splitPeopleList(stripped);
+      else if (/\b(akki|akshay|mayur|ashu|vishal|rishi|yashu|anand|rishabh|mubba|varun|mayank)\b/i.test(stripped)) people = splitPeopleList(stripped);
+    }
     const mS = note.match(rShow) || note.match(/\b(\d{1,2}(?::\d{2})?\s*(?:am|pm)\s*show|morning\s+show|afternoon\s+show|evening\s+show|night\s+show)\b/i);
     let showtime = mS ? mS[1].trim() : "";
     const mPr = note.match(rPrice) || note.match(/\b(\d+\s*rupees(?:\s*ticket)?|ticket\s*price\s*of\s*\d+)\b/i);
@@ -179,9 +240,8 @@ function parseTheatreItems(L, lib) {
       rerelease = !!ov.rerelease;
       finalNote = ov.note;
     }
-    let year = null;
-    if (dateLabel) { const y4 = dateLabel.match(/\b(19|20)\d{2}\b/), y2 = dateLabel.match(/\/(\d{2})\b/); year = y4 ? +y4[0] : y2 ? 2000 + +y2[1] : null; }
-    if (!year && dDate && !ov) year = +dDate.slice(0, 4);
+    let year = extractWatchYear(dateLabel);
+    if (!year && dDate && !ov) { const dy = +dDate.slice(0, 4); if (dy >= 2012) year = dy; }
     const hasPrice = !!price || /rupees|ticket\s*price|₹/i.test(finalNote);
     out.push({ editKey: f.key, editId: ov ? ov.id : theatreId(f.key), edited: !!ov, added: false, f, title, releaseYear, pos: x.pos, note: finalNote, dDate, dateLabel, year, venue, people, showtime, price, doubleBill, imax, rerelease, hasPrice });
   }
@@ -192,8 +252,7 @@ function parseTheatreItems(L, lib) {
     nextPos++;
     const matched = filmsByTitle.get(titleKey(rec.title, rec.year)) || { key: rec.k || filmKey(rec.title, rec.year), name: rec.title, year: rec.year, rating: null, liked: false, entries: [], reviews: 0, uri: "", listed: true };
     const dateLabel = rec.date || "";
-    const y4 = dateLabel.match(/\b(19|20)\d{2}\b/), y2 = dateLabel.match(/\/(\d{2})\b/);
-    const year = y4 ? +y4[0] : y2 ? 2000 + +y2[1] : null;
+    const year = extractWatchYear(dateLabel);
     const venue = normVenue(rec.venue) || rec.venue || "";
     const people = splitPeopleList(rec.people);
     const hasPrice = !!rec.price || /rupees|ticket\s*price|₹/i.test(rec.note || "");
@@ -204,6 +263,7 @@ function parseTheatreItems(L, lib) {
 function theatreFilterItems(items) {
   const q = THEATRE.q.trim().toLowerCase();
   let list = items.filter((it) => {
+    if (THEATRE.year && String(it.year || "") !== String(THEATRE.year)) return false;
     if (THEATRE.venue && it.venue !== THEATRE.venue) return false;
     if (THEATRE.person && !it.people.includes(THEATRE.person)) return false;
     if (THEATRE.tag === "double" && !it.doubleBill) return false;
@@ -218,12 +278,24 @@ function theatreFilterItems(items) {
     return true;
   });
   if (THEATRE.sort === "recent") list = list.slice().reverse();
+  else if (THEATRE.sort === "year-desc") list = list.slice().sort((a, b) => (b.year || 0) - (a.year || 0) || b.pos - a.pos);
+  else if (THEATRE.sort === "year-asc") list = list.slice().sort((a, b) => (a.year || 9999) - (b.year || 9999) || a.pos - b.pos);
   else if (THEATRE.sort === "rating") list = list.slice().sort((a, b) => (b.f.rating || 0) - (a.f.rating || 0) || b.pos - a.pos);
   return list;
 }
-function theatreEditFormHtml(it) {
+function theatreEditFormHtml(it, allItems) {
   const isNew = !it;
-  return `<form class="th-form" data-thform="${isNew ? "__new__" : esc(it.editKey)}" data-thid="${isNew ? "" : esc(it.editId)}" data-thadded="${isNew || it.added ? "1" : "0"}"><div class="th-fhead"><b>${isNew ? "Add theatre screening" : `Edit #${String(it.pos).padStart(3, "0")}`}</b></div><div class="th-fgrid"><label class="th-field"><span>Film title</span><input name="title" type="text" required value="${esc(isNew ? "" : it.title)}" placeholder="e.g. Dune: Part Three"></label><label class="th-field"><span>Release year</span><input name="year" type="number" min="1880" max="2035" value="${isNew ? "" : (it.releaseYear || "")}" placeholder="2026"></label><label class="th-field"><span>Watch date</span><input name="date" type="text" value="${esc(isNew ? "" : it.dateLabel)}" placeholder="e.g. 24 Dec 2026"></label><label class="th-field"><span>Cinema / Venue</span><input name="venue" type="text" value="${esc(isNew ? "" : it.venue)}" placeholder="e.g. PVR Priya IMAX, Delhi"></label><label class="th-field"><span>Companions (comma-separated)</span><input name="people" type="text" value="${esc(isNew ? "" : it.people.join(", "))}" placeholder="e.g. Mayur, Ashu"></label><label class="th-field"><span>Showtime</span><input name="showtime" type="text" value="${esc(isNew ? "" : it.showtime)}" placeholder="Optional"></label><label class="th-field"><span>Ticket price</span><input name="price" type="text" value="${esc(isNew ? "" : it.price)}" placeholder="e.g. ₹260"></label></div><div class="th-checks"><label><input name="doubleBill" type="checkbox"${!isNew && it.doubleBill ? " checked" : ""}> Double bill</label><label><input name="imax" type="checkbox"${!isNew && it.imax ? " checked" : ""}> IMAX</label><label><input name="rerelease" type="checkbox"${!isNew && it.rerelease ? " checked" : ""}> Re-release</label></div><label class="th-field"><span>Personal memory / Note</span><textarea name="note" rows="3" placeholder="Any memory, format, or note…">${esc(isNew ? "" : it.note)}</textarea></label><div class="th-factions"><button class="th-btn-save" type="submit">Save</button><button class="th-btn-ghost" type="button" data-thcancel>Cancel</button>${!isNew && it.edited && !it.added ? `<button class="th-btn-ghost" type="button" data-threset="${esc(it.editId)}">Reset to import</button>` : ""}${!isNew ? `<button class="th-btn-ghost th-danger" type="button" data-thremove="${esc(it.editKey)}" data-thid="${esc(it.editId)}" data-thadded="${it.added ? "1" : "0"}">Remove</button>` : ""}</div></form>`;
+  const srcList = allItems || [];
+  const freq = (vals) => { const m = new Map(); for (const v of vals) if (v) m.set(v, (m.get(v) || 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k); };
+  const venues = freq(srcList.map((x) => x.venue));
+  const people = freq(srcList.flatMap((x) => x.people || []));
+  const years = [...new Set(srcList.map((x) => x.year).filter((y) => y && y >= 2012))].sort((a, b) => b - a).map(String);
+  const shows = freq(["Morning show", "Afternoon show", "Evening show", "Night show", ...srcList.map((x) => x.showtime)]);
+  const prices = freq(srcList.map((x) => x.price)).slice(0, 20);
+  const dlist = (id, arr) => arr.length ? `<datalist id="${id}">${arr.map((v) => `<option value="${esc(v)}"></option>`).join("")}</datalist>` : "";
+  const curP = new Set(!isNew && it.people ? it.people : []);
+  const pChips = people.length ? `<div class="th-qp" aria-label="Quick add companions">${people.slice(0, 12).map((p) => `<button class="th-qchip${curP.has(p) ? " is-on" : ""}" type="button" data-thpick-person="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : "";
+  return `<form class="th-form" data-thform="${isNew ? "__new__" : esc(it.editKey)}" data-thid="${isNew ? "" : esc(it.editId)}" data-thadded="${isNew || it.added ? "1" : "0"}"><div class="th-fhead"><b>${isNew ? "Add theatre screening" : `Edit #${String(it.pos).padStart(3, "0")}`}</b></div><div class="th-fgrid"><label class="th-field"><span>Film title</span><input name="title" type="text" required value="${esc(isNew ? "" : it.title)}" placeholder="e.g. Dune: Part Three"></label><label class="th-field"><span>Release year</span><input name="year" type="number" min="1880" max="2035" value="${isNew ? "" : (it.releaseYear || "")}" placeholder="2026"></label><label class="th-field"><span>Watch date / year</span><input name="date" type="text" list="th-dl-years" autocomplete="off" value="${esc(isNew ? "" : it.dateLabel)}" placeholder="e.g. 24 Dec 2026 or 2024"></label><label class="th-field"><span>Cinema / Venue</span><input name="venue" type="text" list="th-dl-venues" autocomplete="off" value="${esc(isNew ? "" : it.venue)}" placeholder="Select or type cinema…"></label><label class="th-field"><span>Companions (comma-separated)</span><input name="people" type="text" list="th-dl-people" autocomplete="off" value="${esc(isNew ? "" : it.people.join(", "))}" placeholder="e.g. Mayur, Akshay"></label><label class="th-field"><span>Showtime</span><input name="showtime" type="text" list="th-dl-shows" autocomplete="off" value="${esc(isNew ? "" : it.showtime)}" placeholder="Optional"></label><label class="th-field"><span>Ticket price</span><input name="price" type="text" list="th-dl-prices" autocomplete="off" value="${esc(isNew ? "" : it.price)}" placeholder="e.g. ₹260"></label></div>${pChips}<div class="th-checks"><label><input name="doubleBill" type="checkbox"${!isNew && it.doubleBill ? " checked" : ""}> Double bill</label><label><input name="imax" type="checkbox"${!isNew && it.imax ? " checked" : ""}> IMAX</label><label><input name="rerelease" type="checkbox"${!isNew && it.rerelease ? " checked" : ""}> Re-release</label></div><label class="th-field"><span>Personal memory / Note</span><textarea name="note" rows="3" placeholder="Any memory, format, or note…">${esc(isNew ? "" : it.note)}</textarea></label><div class="th-factions"><button class="th-btn-save" type="submit">Save</button><button class="th-btn-ghost" type="button" data-thcancel>Cancel</button>${!isNew && it.edited && !it.added ? `<button class="th-btn-ghost" type="button" data-threset="${esc(it.editId)}">Reset to import</button>` : ""}${!isNew ? `<button class="th-btn-ghost th-danger" type="button" data-thremove="${esc(it.editKey)}" data-thid="${esc(it.editId)}" data-thadded="${it.added ? "1" : "0"}">Remove</button>` : ""}</div>${dlist("th-dl-venues", venues)}${dlist("th-dl-years", years)}${dlist("th-dl-people", people)}${dlist("th-dl-shows", shows)}${dlist("th-dl-prices", prices)}</form>`;
 }
 function theatrePosterImg(f, title, year) {
   const m = metaOf(f), p = (typeof showImages === "undefined" || showImages) && m && m.poster;
@@ -232,13 +304,13 @@ function theatrePosterImg(f, title, year) {
 }
 function theatreModalHtml(items, editable) {
   if (editable && THEATRE.edit === "__new__") {
-    return `<div class="th-modal-bg" data-thclosebg><div class="th-modal" role="dialog" aria-modal="true" aria-label="Add theatre screening"><button class="th-mclose" type="button" data-thclose aria-label="Close">×</button>${theatreEditFormHtml(null)}</div></div>`;
+    return `<div class="th-modal-bg" data-thclosebg><div class="th-modal" role="dialog" aria-modal="true" aria-label="Add theatre screening"><button class="th-mclose" type="button" data-thclose aria-label="Close">×</button>${theatreEditFormHtml(null, items)}</div></div>`;
   }
   if (!THEATRE.open) return "";
   const it = items.find((x) => x.editKey === THEATRE.open);
   if (!it) return "";
   if (editable && THEATRE.edit === it.editKey) {
-    return `<div class="th-modal-bg" data-thclosebg><div class="th-modal" role="dialog" aria-modal="true" aria-label="Edit ${esc(it.title)}"><button class="th-mclose" type="button" data-thclose aria-label="Close">×</button>${theatreEditFormHtml(it)}</div></div>`;
+    return `<div class="th-modal-bg" data-thclosebg><div class="th-modal" role="dialog" aria-modal="true" aria-label="Edit ${esc(it.title)}"><button class="th-mclose" type="button" data-thclose aria-label="Close">×</button>${theatreEditFormHtml(it, items)}</div></div>`;
   }
   const f = it.f;
   const rows = [
@@ -257,7 +329,7 @@ function theatreModalHtml(items, editable) {
 }
 function theatreCardsHtml(list, total, isMobile, allItems) {
   const editable = typeof canLog === "function" && canLog();
-  const active = !!(THEATRE.q.trim() || THEATRE.venue || THEATRE.person || THEATRE.tag !== "all");
+  const active = !!(THEATRE.q.trim() || THEATRE.year || THEATRE.venue || THEATRE.person || THEATRE.tag !== "all");
   const count = active ? `<p class="th-count" id="theatre-count">Showing ${fmtN(list.length)} of ${plural(total, "screening")} · <button class="th-reset" type="button" data-thclear>Reset</button></p>` : "";
   const modal = theatreModalHtml(allItems || list, editable);
   if (!list.length) return count + `<div class="empty">No theatre screenings match these filters. <button class="linkish" type="button" data-thclear>Reset filters</button></div>` + modal;
@@ -448,9 +520,10 @@ function theatreArchiveHtml(lib, isMobile) {
   const tabs = `<div class="th-tabs" role="tablist" aria-label="Theatre archive view">${[["archive", "Archive"], ["stats", "Stats"]].map(([k, l]) => `<button class="th-tab${THEATRE.tab === k ? " is-on" : ""}" type="button" role="tab" aria-selected="${THEATRE.tab === k}" data-thtab="${k}">${l}</button>`).join("")}</div>`;
   const ledger = `<div class="th-ledger"><div class="th-ledger-left">${tabs}<div class="th-ledger-items">${ledgerParts.map((p) => `<span>${p}</span>`).join('<i aria-hidden="true">·</i>')}</div></div>${editable ? `<button class="th-btn-save" type="button" data-thadd>+ Add</button>` : ""}</div>`;
   const tags = [["all", "All screenings"], ["imax", "IMAX"], ["double", "Double bills"], ["price", "With ticket price"], ["rerelease", "Re-releases"], ["notes", "With notes"]];
-  const sorts = [["recent", "Latest first"], ["oldest", "Earliest first"], ["rating", "Highest rated"]];
+  const yMap = new Map(); for (const it of items) if (it.year && it.year >= 2012) yMap.set(it.year, (yMap.get(it.year) || 0) + 1); const yearOpts = [...yMap.entries()].sort((a, b) => b[0] - a[0]).map(([y, n]) => [String(y), `${y} (${n})`]);
+  const sorts = [["recent", "Latest first"], ["oldest", "Earliest first"], ["year-desc", "Watch year (newest)"], ["year-asc", "Watch year (oldest)"], ["rating", "Highest rated"]];
   const sel = (attr, label, val, opts) => `<select class="th-sel" ${attr} aria-label="${esc(label)}">${opts.map(([k, l]) => `<option value="${esc(k)}"${val === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
-  const toolbar = `<div class="th-toolbar"><input class="th-search" id="theatre-q" type="search" value="${esc(THEATRE.q)}" placeholder="Search films, cinemas, or notes…" aria-label="Search theatre archive"><div class="th-selects">${venues.length ? sel("data-thsel-venue", "Filter by cinema", THEATRE.venue, [["", "All cinemas"], ...venues.map(([v, n]) => [v, `${v} (${n})`])]) : ""}${people.length ? sel("data-thsel-person", "Filter by companion", THEATRE.person, [["", "Anyone"], ...people.map(([p, n]) => [p, `With ${p} (${n})`])]) : ""}${sel("data-thsel-tag", "Filter by tag", THEATRE.tag, tags)}${sel("data-thsel-sort", "Sort screenings", THEATRE.sort, sorts)}</div></div>`;
+  const toolbar = `<div class="th-toolbar"><input class="th-search" id="theatre-q" type="search" value="${esc(THEATRE.q)}" placeholder="Search films, cinemas, or notes…" aria-label="Search theatre archive"><div class="th-selects">${yearOpts.length ? sel("data-thsel-year", "Filter by watch year", THEATRE.year, [["", "All years"], ...yearOpts]) : ""}${venues.length ? sel("data-thsel-venue", "Filter by cinema", THEATRE.venue, [["", "All cinemas"], ...venues.map(([v, n]) => [v, `${v} (${n})`])]) : ""}${people.length ? sel("data-thsel-person", "Filter by companion", THEATRE.person, [["", "Anyone"], ...people.map(([p, n]) => [p, `With ${p} (${n})`])]) : ""}${sel("data-thsel-tag", "Filter by tag", THEATRE.tag, tags)}${sel("data-thsel-sort", "Sort screenings", THEATRE.sort, sorts)}</div></div>`;
   const desc = editable && THEATRE.editDesc ? `<form class="th-form th-footform" data-thdescform><div class="th-fhead"><b>Special &amp; film-society screenings</b></div><label class="th-field"><textarea name="text" rows="4" placeholder="Film society screenings, festivals, 35mm notes…">${esc(descText)}</textarea></label><div class="th-factions"><button class="th-btn-save" type="submit">Save</button><button class="th-btn-ghost" type="button" data-thdesccancel>Cancel</button>${edits.desc ? `<button class="th-btn-ghost" type="button" data-thdescreset>Reset to import</button>` : ""}</div></form>` : (descText || editable) ? `<div class="th-special"><div class="th-special-h"><span class="th-lbl">Special &amp; film-society screenings</span>${editable ? `<button class="th-btn-ghost th-sm" type="button" data-theditdesc>Edit</button>` : ""}</div>${descText ? `<p>${esc(descText)}</p>` : `<p class="muted">Add notes for film society screenings, festivals, or 35mm shows.</p>`}</div>` : "";
   if (THEATRE.tab === "stats") {
     const modal = theatreModalHtml(items, editable);
@@ -463,7 +536,7 @@ function theatreRedraw() { const isM = typeof SITE_DEVICE !== "undefined" && SIT
 document.addEventListener("change", (e) => {
   const s = e.target;
   if (!s || !s.matches || !s.matches(".th-sel")) return;
-  if (s.hasAttribute("data-thsel-venue")) THEATRE.venue = s.value;
+  if (s.hasAttribute("data-thsel-year")) THEATRE.year = s.value; else if (s.hasAttribute("data-thsel-venue")) THEATRE.venue = s.value;
   else if (s.hasAttribute("data-thsel-person")) THEATRE.person = s.value;
   else if (s.hasAttribute("data-thsel-tag")) THEATRE.tag = s.value;
   else if (s.hasAttribute("data-thsel-sort")) THEATRE.sort = s.value;
@@ -471,12 +544,12 @@ document.addEventListener("change", (e) => {
 });
 document.addEventListener("click", (e) => {
   if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-thclosebg")) { THEATRE.open = null; THEATRE.edit = null; theatreRedraw(); return; }
-  const t = e.target.closest && e.target.closest("[data-thtab],[data-thopen],[data-thclose],[data-thclear],[data-thedit],[data-thadd],[data-thcancel],[data-threset],[data-thremove],[data-theditdesc],[data-thdesccancel],[data-thdescreset]");
+  const t = e.target.closest && e.target.closest("[data-thtab],[data-thopen],[data-thclose],[data-thclear],[data-thpick-person],[data-thedit],[data-thadd],[data-thcancel],[data-threset],[data-thremove],[data-theditdesc],[data-thdesccancel],[data-thdescreset]");
   if (!t) return;
   if (t.dataset.thtab != null) { THEATRE.tab = t.dataset.thtab; THEATRE.open = null; THEATRE.edit = null; theatreRedraw(); return; }
   if (t.dataset.thopen != null) { THEATRE.open = t.dataset.thopen; THEATRE.edit = null; theatreRedraw(); return; }
   if (t.hasAttribute("data-thclose")) { THEATRE.open = null; THEATRE.edit = null; if (!t.hasAttribute("data-drill")) theatreRedraw(); return; }
-  if (t.hasAttribute("data-thclear")) { THEATRE.q = ""; THEATRE.venue = ""; THEATRE.person = ""; THEATRE.tag = "all"; theatreRedraw(); return; }
+  if (t.dataset.thpickPerson != null) { const form = t.closest("form"), inp = form && form.elements.people; if (inp) { const name = t.dataset.thpickPerson, list = splitPeopleList(inp.value), idx = list.indexOf(name); if (idx >= 0) { list.splice(idx, 1); t.classList.remove("is-on"); } else { list.push(name); t.classList.add("is-on"); } inp.value = list.join(", "); } return; } if (t.hasAttribute("data-thclear")) { THEATRE.q = ""; THEATRE.year = ""; THEATRE.venue = ""; THEATRE.person = ""; THEATRE.tag = "all"; theatreRedraw(); return; }
   if (t.hasAttribute("data-thadd")) { THEATRE.open = null; THEATRE.edit = "__new__"; THEATRE.editDesc = false; theatreRedraw(); return; }
   if (t.dataset.thedit != null) { THEATRE.open = t.dataset.thedit; THEATRE.edit = t.dataset.thedit; THEATRE.editDesc = false; theatreRedraw(); return; }
   if (t.hasAttribute("data-thcancel")) { THEATRE.edit = null; theatreRedraw(); return; }
