@@ -882,7 +882,7 @@ document.addEventListener("submit", (e) => {
       }
       const nextRw = bRw || nextVs.length > 1 ? true : it.rewatch;
       const nextWc = nextRw ? Math.max(2, nextVs.length, it.watchCount || 2) : 1;
-      recs.push({ id: it.editId || theatreId(it.editKey), kind: "theatre", user: u, k: it.added ? (it.f.key || filmKey(it.title, it.releaseYear)) : it.editKey, added: !!it.added, hidden: false, title: it.title, year: it.releaseYear, date: bDate || it.dateLabel, venue: nextVenueStr, city: nextCity, people: nextPeople.join(", "), showtime: bShow || it.showtime: showtimes[0] || "", showtimes, price: it.price, doubleBill: bDb ? true : it.doubleBill, imax: bImax ? true : it.imax, rerelease: bRe ? true : it.rerelease, hindiDub: bDub && !it.origHindi ? true : it.hindiDub, rewatch: nextRw, watchCount: nextWc, note: it.note, at: now });
+      recs.push({ id: it.editId || theatreId(it.editKey), kind: "theatre", user: u, k: it.added ? (it.f.key || filmKey(it.title, it.releaseYear)) : it.editKey, added: !!it.added, hidden: false, title: it.title, year: it.releaseYear, date: bDate || it.dateLabel, venue: nextVenueStr, city: nextCity, people: nextPeople.join(", "), showtime: bShow || (it.showtimes || []).join(" ; "), price: it.price, doubleBill: bDb ? true : it.doubleBill, imax: bImax ? true : it.imax, rerelease: bRe ? true : it.rerelease, hindiDub: bDub && !it.origHindi ? true : it.hindiDub, rewatch: nextRw, watchCount: nextWc, note: it.note, at: now });
     }
     const gmWarns = [];
     for (const k of THEATRE.selected) {
