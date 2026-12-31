@@ -154,6 +154,13 @@ function splitVenues(raw) {
   }
   return out;
 }
+function isHindiOriginal(f) {
+  const m = f ? metaOf(f) : null;
+  if (!m) return false;
+  if (m.l) return m.l.toLowerCase() === "hindi";
+  if (m.il && m.il.length) return String(m.il[0] || "").toLowerCase() === "hindi";
+  return false;
+}
 function normVenue(raw) {
   let s = String(raw || "").replace(/\(.*?\)/g, "").replace(/\b(shayad|maybe|approx|imax)\b/gi, "").replace(/[.,;:\s]+$/g, "").replace(/\s{2,}/g, " ").trim();
   if (!s) return "";
@@ -265,7 +272,8 @@ function parseTheatreItems(L, lib) {
     let price = mPr ? mPr[1].trim() : "";
     let title = f.name, releaseYear = f.year, finalNote = note;
     let doubleBill = (!!dDate && (byDate.get(dDate) || 0) >= 2) || /double\s*bill|same\s*day/i.test(note);
-    let imax = /\bimax\b/i.test(note), rerelease = /re[\s-]*release/i.test(note);
+    const origHindi = isHindiOriginal(f);
+    let imax = /\bimax\b/i.test(note), rerelease = /re[\s-]*release/i.test(note), hindiDub = !origHindi && /\b(hindi\s*dub(?:bed)?|dubbed\s*in\s*hindi)\b/i.test(note);
     const mTimes = note.match(/\b(\d+)\s*times\b/i);
     let watchCount = mTimes ? Math.max(2, +mTimes[1]) : (/\b(twice|re-?watched|2\s*times)\b/i.test(note) ? 2 : 1);
     let rewatch = watchCount > 1;
@@ -300,6 +308,7 @@ function parseTheatreItems(L, lib) {
       doubleBill = !!ov.doubleBill;
       imax = !!ov.imax;
       rerelease = !!ov.rerelease;
+      hindiDub = !origHindi && !!ov.hindiDub;
       rewatch = !!ov.rewatch || (+ov.watchCount > 1);
       watchCount = rewatch ? Math.max(2, parseInt(ov.watchCount, 10) || 2) : 1;
       finalNote = ov.note;
@@ -308,7 +317,7 @@ function parseTheatreItems(L, lib) {
     if (!year && dDate && !ov) { const dy = +dDate.slice(0, 4); if (dy >= 2012) year = dy; }
     const hasPrice = !!price || /rupees|ticket\s*price|₹/i.test(finalNote);
     const cities = [...new Set([city, ...venues.map(extractCity)].filter(Boolean))];
-    out.push({ editKey: f.key, editId: ov ? ov.id : theatreId(f.key), edited: !!ov, added: false, f, title, releaseYear, pos: x.pos, note: finalNote, dDate, dateLabel, year, venue, venues, city: cities[0] || "", cities, people, showtime, price, doubleBill, imax, rerelease, rewatch, watchCount, hasPrice });
+    out.push({ editKey: f.key, editId: ov ? ov.id : theatreId(f.key), edited: !!ov, added: false, f, title, releaseYear, pos: x.pos, note: finalNote, dDate, dateLabel, year, venue, venues, city: cities[0] || "", cities, people, showtime, price, doubleBill, imax, rerelease, origHindi, hindiDub, rewatch, watchCount, hasPrice });
   }
   const filmsByTitle = new Map(((lib && lib.films) || []).map((f) => [titleKey(f.name, f.year), f]));
   let nextPos = L.items.length;
@@ -324,7 +333,7 @@ function parseTheatreItems(L, lib) {
     const city = cities[0] || "";
     const people = splitPeopleList(rec.people);
     const hasPrice = !!rec.price || /rupees|ticket\s*price|₹/i.test(rec.note || "");
-    out.push({ editKey: rec.id, editId: rec.id, edited: true, added: true, f: matched, title: rec.title, releaseYear: rec.year, pos: nextPos, note: rec.note || "", dDate: "", dateLabel, year, venue, venues, city, cities, people, showtime: normShowtime(rec.showtime), price: rec.price || "", doubleBill: !!rec.doubleBill, imax: !!rec.imax, rerelease: !!rec.rerelease, rewatch: !!rec.rewatch || (+rec.watchCount > 1), watchCount: (!!rec.rewatch || (+rec.watchCount > 1)) ? Math.max(2, parseInt(rec.watchCount, 10) || 2) : 1, hasPrice });
+    out.push({ editKey: rec.id, editId: rec.id, edited: true, added: true, f: matched, title: rec.title, releaseYear: rec.year, pos: nextPos, note: rec.note || "", dDate: "", dateLabel, year, venue, venues, city, cities, people, showtime: normShowtime(rec.showtime), price: rec.price || "", doubleBill: !!rec.doubleBill, imax: !!rec.imax, rerelease: !!rec.rerelease, origHindi: isHindiOriginal(matched), hindiDub: !isHindiOriginal(matched) && !!rec.hindiDub, rewatch: !!rec.rewatch || (+rec.watchCount > 1), watchCount: (!!rec.rewatch || (+rec.watchCount > 1)) ? Math.max(2, parseInt(rec.watchCount, 10) || 2) : 1, hasPrice });
   }
   return out;
 }
@@ -339,10 +348,11 @@ function theatreFilterItems(items) {
     if (THEATRE.tag === "imax" && !it.imax) return false;
     if (THEATRE.tag === "rewatch" && !it.rewatch) return false;
     if (THEATRE.tag === "rerelease" && !it.rerelease) return false;
+    if (THEATRE.tag === "dubbed" && !it.hindiDub) return false;
     if (THEATRE.tag === "notes" && !it.note) return false;
     if (THEATRE.tag === "price" && !it.hasPrice) return false;
     if (q) {
-      const hay = `${it.title} ${it.releaseYear || ""} ${(it.venues || []).join(" ")} ${(it.cities || []).join(" ")} ${it.people.join(" ")} ${it.dateLabel} ${it.showtime} ${it.price} ${it.note}`.toLowerCase();
+      const hay = `${it.title} ${it.releaseYear || ""} ${(it.venues || []).join(" ")} ${(it.cities || []).join(" ")} ${it.people.join(" ")} ${it.dateLabel} ${it.showtime} ${it.hindiDub ? "hindi dubbed" : ""} ${it.price} ${it.note}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -375,7 +385,7 @@ function theatreEditFormHtml(it, allItems) {
   const showExtra = (!isNew && it.rewatch) || extraVs.length > 0;
   const extraRows = (extraVs.length ? extraVs : (showExtra ? [""] : [])).map((v) => `<div class="th-evrow"><input name="extraVenue" type="text" list="th-dl-venues" autocomplete="off" value="${esc(v)}" placeholder="Additional cinema / theatre…"><button class="th-btn-ghost th-sm" type="button" data-thdel-venue aria-label="Remove theatre">×</button></div>`).join("");
   const extraBox = `<div class="th-extra-venues${showExtra ? "" : " is-hide"}" data-thextra-venues><div class="th-evhead"><span>Additional theatres (rewatch)</span><button class="th-btn-ghost th-sm" type="button" data-thadd-venue>+ Add another theatre</button></div><div class="th-evlist" data-thev-list>${extraRows}</div></div>`;
-  return `<form class="th-form" data-thform="${isNew ? "__new__" : esc(it.editKey)}" data-thid="${isNew ? "" : esc(it.editId)}" data-thadded="${isNew || it.added ? "1" : "0"}"><div class="th-fhead"><b>${isNew ? "Add theatre screening" : `Edit #${String(it.pos).padStart(3, "0")}`}</b></div><div class="th-fgrid"><label class="th-field"><span>Film title</span><input name="title" type="text" required value="${esc(isNew ? "" : it.title)}" placeholder="e.g. Dune: Part Three"></label><label class="th-field"><span>Release year</span><input name="year" type="number" min="1880" max="2035" value="${isNew ? "" : (it.releaseYear || "")}" placeholder="2026"></label><label class="th-field"><span>Watch date / year</span><input name="date" type="text" list="th-dl-years" autocomplete="off" value="${esc(isNew ? "" : it.dateLabel)}" placeholder="e.g. 24 Dec 2026 or 2024"></label><label class="th-field"><span>Cinema / Venue</span><input name="venue" type="text" list="th-dl-venues" autocomplete="off" value="${esc(isNew ? "" : it.venue)}" placeholder="Select or type cinema…"></label><label class="th-field"><span>City</span><input name="city" type="text" list="th-dl-cities" autocomplete="off" value="${esc(isNew ? "" : it.city)}" placeholder="e.g. Delhi, Gurgaon, Patna"></label><label class="th-field"><span>Showtime</span><select name="showtime">${showOpts}</select></label><label class="th-field"><span>Companions (comma-separated)</span><input name="people" type="text" list="th-dl-people" autocomplete="off" value="${esc(isNew ? "" : it.people.join(", "))}" placeholder="e.g. Mayur, Akshay"></label><label class="th-field"><span>Ticket price</span><input name="price" type="text" list="th-dl-prices" autocomplete="off" value="${esc(isNew ? "" : it.price)}" placeholder="e.g. ₹260"></label></div>${pChips}<div class="th-checks"><label><input name="rewatch" type="checkbox"${!isNew && it.rewatch ? " checked" : ""}> Watched more than once</label><label class="th-wcnt"><span>Visits</span><input name="watchCount" type="number" min="1" max="20" value="${!isNew && it.rewatch ? (it.watchCount || 2) : 1}"></label><label><input name="doubleBill" type="checkbox"${!isNew && it.doubleBill ? " checked" : ""}> Double bill</label><label><input name="imax" type="checkbox"${!isNew && it.imax ? " checked" : ""}> IMAX</label><label><input name="rerelease" type="checkbox"${!isNew && it.rerelease ? " checked" : ""}> Re-release</label></div>${extraBox}<label class="th-field"><span>Personal memory / Note</span><textarea name="note" rows="3" placeholder="Any memory, format, or note…">${esc(isNew ? "" : it.note)}</textarea></label><div class="th-factions"><button class="th-btn-save" type="submit">Save</button><button class="th-btn-ghost" type="button" data-thcancel>Cancel</button>${!isNew && it.edited && !it.added ? `<button class="th-btn-ghost" type="button" data-threset="${esc(it.editId)}">Reset to import</button>` : ""}${!isNew ? `<button class="th-btn-ghost th-danger" type="button" data-thremove="${esc(it.editKey)}" data-thid="${esc(it.editId)}" data-thadded="${it.added ? "1" : "0"}">Remove</button>` : ""}</div>${dlist("th-dl-venues", venues)}${dlist("th-dl-cities", cities)}${dlist("th-dl-years", years)}${dlist("th-dl-people", people)}${dlist("th-dl-prices", prices)}</form>`;
+  return `<form class="th-form" data-thform="${isNew ? "__new__" : esc(it.editKey)}" data-thid="${isNew ? "" : esc(it.editId)}" data-thadded="${isNew || it.added ? "1" : "0"}"><div class="th-fhead"><b>${isNew ? "Add theatre screening" : `Edit #${String(it.pos).padStart(3, "0")}`}</b></div><div class="th-fgrid"><label class="th-field"><span>Film title</span><input name="title" type="text" required value="${esc(isNew ? "" : it.title)}" placeholder="e.g. Dune: Part Three"></label><label class="th-field"><span>Release year</span><input name="year" type="number" min="1880" max="2035" value="${isNew ? "" : (it.releaseYear || "")}" placeholder="2026"></label><label class="th-field"><span>Watch date / year</span><input name="date" type="text" list="th-dl-years" autocomplete="off" value="${esc(isNew ? "" : it.dateLabel)}" placeholder="e.g. 24 Dec 2026 or 2024"></label><label class="th-field"><span>Cinema / Venue</span><input name="venue" type="text" list="th-dl-venues" autocomplete="off" value="${esc(isNew ? "" : it.venue)}" placeholder="Select or type cinema…"></label><label class="th-field"><span>City</span><input name="city" type="text" list="th-dl-cities" autocomplete="off" value="${esc(isNew ? "" : it.city)}" placeholder="e.g. Delhi, Gurgaon, Patna"></label><label class="th-field"><span>Showtime</span><select name="showtime">${showOpts}</select></label><label class="th-field"><span>Companions (comma-separated)</span><input name="people" type="text" list="th-dl-people" autocomplete="off" value="${esc(isNew ? "" : it.people.join(", "))}" placeholder="e.g. Mayur, Akshay"></label><label class="th-field"><span>Ticket price</span><input name="price" type="text" list="th-dl-prices" autocomplete="off" value="${esc(isNew ? "" : it.price)}" placeholder="e.g. ₹260"></label></div>${pChips}<div class="th-checks"><label><input name="rewatch" type="checkbox"${!isNew && it.rewatch ? " checked" : ""}> Watched more than once</label><label class="th-wcnt"><span>Visits</span><input name="watchCount" type="number" min="1" max="20" value="${!isNew && it.rewatch ? (it.watchCount || 2) : 1}"></label><label><input name="doubleBill" type="checkbox"${!isNew && it.doubleBill ? " checked" : ""}> Double bill</label><label><input name="imax" type="checkbox"${!isNew && it.imax ? " checked" : ""}> IMAX</label><label><input name="rerelease" type="checkbox"${!isNew && it.rerelease ? " checked" : ""}> Re-release</label>${(isNew || !it.origHindi) ? `<label><input name="hindiDub" type="checkbox"${!isNew && it.hindiDub ? " checked" : ""}> Watched in Hindi dubbed</label>` : ""}</div>${extraBox}<label class="th-field"><span>Personal memory / Note</span><textarea name="note" rows="3" placeholder="Any memory, format, or note…">${esc(isNew ? "" : it.note)}</textarea></label><div class="th-factions"><button class="th-btn-save" type="submit">Save</button><button class="th-btn-ghost" type="button" data-thcancel>Cancel</button>${!isNew && it.edited && !it.added ? `<button class="th-btn-ghost" type="button" data-threset="${esc(it.editId)}">Reset to import</button>` : ""}${!isNew ? `<button class="th-btn-ghost th-danger" type="button" data-thremove="${esc(it.editKey)}" data-thid="${esc(it.editId)}" data-thadded="${it.added ? "1" : "0"}">Remove</button>` : ""}</div>${dlist("th-dl-venues", venues)}${dlist("th-dl-cities", cities)}${dlist("th-dl-years", years)}${dlist("th-dl-people", people)}${dlist("th-dl-prices", prices)}</form>`;
 }
 function theatreBulkBarHtml(shownList, allItems) {
   const { venues, cities, people, years } = theatreSuggestions(allItems);
@@ -383,7 +393,7 @@ function theatreBulkBarHtml(shownList, allItems) {
   const selN = THEATRE.selected.size;
   const pChips = people.length ? `<div class="th-qp" aria-label="Quick add companions">${people.slice(0, 12).map((p) => `<button class="th-qchip" type="button" data-thpick-person="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : "";
   const showOpts = `<option value="">Keep existing</option>${TH_SHOWTIMES.map((st) => `<option value="${st}">${st}</option>`).join("")}`;
-  return `<form class="th-bulk" data-thbulkform><div class="th-bulk-top"><div class="th-bulk-info"><span class="th-bulk-cnt" id="th-bulk-cnt"><b>${selN}</b> selected</span>${THEATRE.bulkMsg ? `<span class="th-bulk-msg">${esc(THEATRE.bulkMsg)}</span>` : `<span class="th-bulk-hint">Click posters below, then fill only the fields you want to update</span>`}</div><div class="th-bulk-btns"><button class="th-btn-ghost th-sm" type="button" data-thselect-all>Select all shown (${shownList.length})</button><button class="th-btn-ghost th-sm" type="button" data-thselect-clear>Clear</button><button class="th-btn-ghost th-sm" type="button" data-thselect-toggle>Done</button></div></div><div class="th-bulk-grid"><label class="th-field th-bulk-ppl"><span>Cinema / Venue</span><div class="th-bulk-pwrap"><input name="venue" type="text" list="th-bdl-venues" autocomplete="off" placeholder="Leave blank to keep"><select name="venueMode" aria-label="Cinema update mode"><option value="replace">Replace</option><option value="add">Add</option></select></div></label><label class="th-field"><span>City</span><input name="city" type="text" list="th-bdl-cities" autocomplete="off" placeholder="e.g. Delhi, Gurgaon, Patna"></label><label class="th-field"><span>Showtime</span><select name="showtime">${showOpts}</select></label><label class="th-field"><span>Watch year / date</span><input name="date" type="text" list="th-bdl-years" autocomplete="off" placeholder="Leave blank to keep"></label><label class="th-field th-bulk-ppl"><span>Companions</span><div class="th-bulk-pwrap"><input name="people" type="text" list="th-bdl-people" autocomplete="off" placeholder="e.g. Solo or Mayur, Akshay"><select name="peopleMode" aria-label="Companion update mode"><option value="add">Add</option><option value="replace">Replace</option></select></div></label></div>${pChips}<div class="th-bulk-foot"><div class="th-checks"><label><input name="imax" type="checkbox"> IMAX</label><label><input name="doubleBill" type="checkbox"> Double bill</label><label><input name="rerelease" type="checkbox"> Re-release</label><label><input name="rewatch" type="checkbox"> Watched more than once</label></div><button class="th-btn-save" type="submit" id="th-bulk-apply"${selN ? "" : " disabled"}>Apply to ${selN} ${selN === 1 ? "film" : "films"}</button></div>${dlist("th-bdl-venues", venues)}${dlist("th-bdl-cities", cities)}${dlist("th-bdl-years", years)}${dlist("th-bdl-people", people)}</form>`;
+  return `<form class="th-bulk" data-thbulkform><div class="th-bulk-top"><div class="th-bulk-info"><span class="th-bulk-cnt" id="th-bulk-cnt"><b>${selN}</b> selected</span>${THEATRE.bulkMsg ? `<span class="th-bulk-msg">${esc(THEATRE.bulkMsg)}</span>` : `<span class="th-bulk-hint">Click posters below, then fill only the fields you want to update</span>`}</div><div class="th-bulk-btns"><button class="th-btn-ghost th-sm" type="button" data-thselect-all>Select all shown (${shownList.length})</button><button class="th-btn-ghost th-sm" type="button" data-thselect-clear>Clear</button><button class="th-btn-ghost th-sm" type="button" data-thselect-toggle>Done</button></div></div><div class="th-bulk-grid"><label class="th-field th-bulk-ppl"><span>Cinema / Venue</span><div class="th-bulk-pwrap"><input name="venue" type="text" list="th-bdl-venues" autocomplete="off" placeholder="Leave blank to keep"><select name="venueMode" aria-label="Cinema update mode"><option value="replace">Replace</option><option value="add">Add</option></select></div></label><label class="th-field"><span>City</span><input name="city" type="text" list="th-bdl-cities" autocomplete="off" placeholder="e.g. Delhi, Gurgaon, Patna"></label><label class="th-field"><span>Showtime</span><select name="showtime">${showOpts}</select></label><label class="th-field"><span>Watch year / date</span><input name="date" type="text" list="th-bdl-years" autocomplete="off" placeholder="Leave blank to keep"></label><label class="th-field th-bulk-ppl"><span>Companions</span><div class="th-bulk-pwrap"><input name="people" type="text" list="th-bdl-people" autocomplete="off" placeholder="e.g. Solo or Mayur, Akshay"><select name="peopleMode" aria-label="Companion update mode"><option value="add">Add</option><option value="replace">Replace</option></select></div></label></div>${pChips}<div class="th-bulk-foot"><div class="th-checks"><label><input name="imax" type="checkbox"> IMAX</label><label><input name="doubleBill" type="checkbox"> Double bill</label><label><input name="rerelease" type="checkbox"> Re-release</label><label><input name="rewatch" type="checkbox"> Watched more than once</label><label><input name="hindiDub" type="checkbox"> Watched in Hindi dubbed</label></div><button class="th-btn-save" type="submit" id="th-bulk-apply"${selN ? "" : " disabled"}>Apply to ${selN} ${selN === 1 ? "film" : "films"}</button></div>${dlist("th-bdl-venues", venues)}${dlist("th-bdl-cities", cities)}${dlist("th-bdl-years", years)}${dlist("th-bdl-people", people)}</form>`;
 }
 function theatrePosterImg(f, title, year) {
   const m = metaOf(f), p = (typeof showImages === "undefined" || showImages) && m && m.poster;
@@ -416,6 +426,7 @@ function theatreModalHtml(items, editable) {
     it.doubleBill ? `<span class="th-badge">Double bill</span>` : "",
     it.rewatch ? `<span class="th-badge">${it.watchCount > 2 ? `${it.watchCount}× in theatre` : "Theatre rewatch"}</span>` : "",
     it.rerelease ? `<span class="th-badge">Re-release</span>` : "",
+    it.hindiDub ? `<span class="th-badge">Hindi dubbed</span>` : "",
   ].filter(Boolean).join("");
   return `<div class="th-modal-bg" data-thclosebg><div class="th-modal" role="dialog" aria-modal="true" aria-label="${esc(it.title)}"><button class="th-mclose" type="button" data-thclose aria-label="Close">×</button><div class="th-mgrid"><div class="th-mart">${theatrePosterImg(f, it.title, it.releaseYear)}</div><div class="th-mbody"><div class="th-mnum">Screening #${String(it.pos).padStart(3, "0")}</div><h3 class="th-mtitle">${esc(it.title)} ${it.releaseYear ? `<small>${it.releaseYear}</small>` : ""}</h3>${f.rating || f.liked ? `<div class="th-mrate">${f.rating ? `<span class="stars">${stars(f.rating)}</span>` : ""}${f.liked ? `<span class="heart">♥</span>` : ""}</div>` : ""}${badges ? `<div class="th-chips">${badges}</div>` : ""}${rows.length ? `<dl class="th-mdetails">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : `<p class="th-mempty">No booking details added yet.</p>`}${it.note ? `<p class="th-mnote">${esc(it.note)}</p>` : ""}<div class="th-mactions"><button class="th-btn-save" type="button" data-thclose ${dl(D.film(f))}>Open film page</button>${editable ? `<button class="th-btn-ghost" type="button" data-thedit="${esc(it.editKey)}">Edit details</button>` : ""}</div></div></div></div></div>`;
 }
@@ -429,7 +440,7 @@ function theatreCardsHtml(list, total, isMobile, allItems) {
   const cards = list.map((it) => {
     const f = it.f;
     const isSel = selMode && THEATRE.selected.has(it.editKey);
-    const tag = it.imax ? "IMAX" : it.rewatch ? `${it.watchCount || 2}×` : it.doubleBill ? "DB" : "";
+    const tag = it.imax ? "IMAX" : it.rewatch ? `${it.watchCount || 2}×` : it.doubleBill ? "DB" : it.hindiDub ? "DUB" : "";
     const vBase = it.venue ? it.venue.split(",")[0] : "";
     const meta = vBase ? (it.venues && it.venues.length > 1 ? `${vBase} +${it.venues.length - 1}` : vBase) : (it.city || it.dateLabel || (it.releaseYear ? String(it.releaseYear) : ""));
     return `<button class="th-poster${selMode ? " is-pick" : ""}${isSel ? " is-sel" : ""}" type="button" data-thopen="${esc(it.editKey)}" aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(it.title)}${selMode ? " select" : " details"}"><span class="th-pframe">${theatrePosterImg(f, it.title, it.releaseYear)}${selMode ? `<span class="th-psel" aria-hidden="true">${isSel ? "✓" : ""}</span>` : ""}${tag ? `<span class="th-ptag">${tag}</span>` : ""}${f.rating || f.liked ? `<span class="th-prate">${f.rating ? stars(f.rating) : ""}${f.liked ? " ♥" : ""}</span>` : ""}</span><span class="th-pcap"><span class="th-ptitle">${esc(it.title)}</span>${meta ? `<span class="th-pmeta">${esc(meta)}</span>` : ""}</span></button>`;
@@ -589,12 +600,14 @@ function theatreStatsHtml(items, lib) {
       ? `<button class="th-st-hcol" type="button" title="★ ${lbl}: ${plural(b.count, "film")}" ${dl(D.films(`★ ${lbl} theatre films`, plural(b.count, "film"), b.films, { sort: "given" }))}><span class="th-st-hbar"><i style="height:${h}%"></i></span><small>${lbl}</small></button>`
       : `<div class="th-st-hcol is-zero"><span class="th-st-hbar"><i style="height:2%"></i></span><small>${lbl}</small></div>`;
   }).join("")}</div>` : "";
+  const dubbedItems = items.filter((i) => i.hindiDub);
   const milestones = [
     fiveItems.length ? ["5-star watches", `${fiveItems.length}`, D.films("5-star theatre films", plural(fiveItems.length, "film"), fiveItems.map((i) => i.f), { sort: "given" })] : null,
     rewatchItems.length ? ["Watched more than once", `${rewatchItems.length}`, D.films("Theatre rewatches", plural(rewatchItems.length, "film"), rewatchItems.map((i) => i.f), { sort: "given" })] : null,
     imaxItems.length ? ["IMAX screenings", `${imaxItems.length}`, D.films("IMAX screenings", plural(imaxItems.length, "screening"), imaxItems.map((i) => i.f), { sort: "given" })] : null,
     doubleItems.length ? ["Double bills", `${doubleItems.length}`, D.films("Double-bill screenings", plural(doubleItems.length, "screening"), doubleItems.map((i) => i.f), { sort: "given" })] : null,
     reItems.length ? ["Re-releases", `${reItems.length}`, D.films("Re-releases in theatres", plural(reItems.length, "screening"), reItems.map((i) => i.f), { sort: "given" })] : null,
+    dubbedItems.length ? ["Watched in Hindi dubbed", `${dubbedItems.length}`, D.films("Watched in Hindi dubbed", plural(dubbedItems.length, "film"), dubbedItems.map((i) => i.f), { sort: "given" })] : null,
     longest ? ["Longest film", `${longest.it.title} (${theatreFmtMin(longest.r)})`, D.film(longest.it.f)] : null,
     shortest ? ["Shortest film", `${shortest.it.title} (${theatreFmtMin(shortest.r)})`, D.film(shortest.it.f)] : null,
     oldest ? ["Oldest release", `${oldest.title} (${oldest.releaseYear})`, D.film(oldest.f)] : null,
@@ -635,7 +648,7 @@ function theatreArchiveHtml(lib, isMobile) {
   ].filter(Boolean);
   const tabs = `<div class="th-tabs" role="tablist" aria-label="Theatre archive view">${[["archive", "Archive"], ["stats", "Stats"]].map(([k, l]) => `<button class="th-tab${THEATRE.tab === k ? " is-on" : ""}" type="button" role="tab" aria-selected="${THEATRE.tab === k}" data-thtab="${k}">${l}</button>`).join("")}</div>`;
   const ledger = `<div class="th-ledger"><div class="th-ledger-left">${tabs}<div class="th-ledger-items">${ledgerParts.map((p) => `<span>${p}</span>`).join('<i aria-hidden="true">·</i>')}</div></div>${editable ? `<div class="th-ledger-acts">${THEATRE.tab === "archive" ? `<button class="th-btn-ghost${THEATRE.selectMode ? " is-on" : ""}" type="button" data-thselect-toggle>${THEATRE.selectMode ? "Done" : "Select"}</button>` : ""}<button class="th-btn-save" type="button" data-thadd>+ Add</button></div>` : ""}</div>`;
-  const tags = [["all", "All screenings"], ["imax", "IMAX"], ["double", "Double bills"], ["price", "With ticket price"], ["rewatch", "Theatre rewatches"], ["rerelease", "Re-releases"], ["notes", "With notes"]];
+  const tags = [["all", "All screenings"], ["imax", "IMAX"], ["double", "Double bills"], ["price", "With ticket price"], ["rewatch", "Theatre rewatches"], ["rerelease", "Re-releases"], ["dubbed", "Hindi dubbed"], ["notes", "With notes"]];
   const yMap = new Map(), sMap = new Map(); for (const it of items) { if (it.year && it.year >= 2012) yMap.set(it.year, (yMap.get(it.year) || 0) + 1); if (it.showtime) sMap.set(it.showtime, (sMap.get(it.showtime) || 0) + 1); } const yearOpts = [...yMap.entries()].sort((a, b) => b[0] - a[0]).map(([y, n]) => [String(y), `${y} (${n})`]);
   const showOpts = TH_SHOWTIMES.filter((st) => sMap.has(st)).map((st) => [st, `${st} (${sMap.get(st)})`]);
   const sorts = [["recent", "Latest first"], ["oldest", "Earliest first"], ["year-desc", "Watch year (newest)"], ["year-asc", "Watch year (oldest)"], ["rating", "Highest rated"]];
@@ -767,8 +780,8 @@ document.addEventListener("submit", (e) => {
     const bDate = f.elements.date.value.trim();
     const bPeople = splitPeopleList(f.elements.people.value);
     const pMode = f.elements.peopleMode ? f.elements.peopleMode.value : "add";
-    const bImax = !!f.elements.imax.checked, bDb = !!f.elements.doubleBill.checked, bRe = !!f.elements.rerelease.checked, bRw = !!f.elements.rewatch.checked;
-    if (!bVenues.length && !bCity && !bShow && !bDate && !bPeople.length && !bImax && !bDb && !bRe && !bRw) { THEATRE.bulkMsg = "Fill at least one field to apply."; theatreRedraw(); return; }
+    const bImax = !!f.elements.imax.checked, bDb = !!f.elements.doubleBill.checked, bRe = !!f.elements.rerelease.checked, bRw = !!f.elements.rewatch.checked, bDub = !!(f.elements.hindiDub && f.elements.hindiDub.checked);
+    if (!bVenues.length && !bCity && !bShow && !bDate && !bPeople.length && !bImax && !bDb && !bRe && !bRw && !bDub) { THEATRE.bulkMsg = "Fill at least one field to apply."; theatreRedraw(); return; }
     const now = new Date().toISOString(), u = theatreUser(), recs = [];
     for (const k of THEATRE.selected) {
       const it = byK.get(k);
@@ -787,7 +800,7 @@ document.addEventListener("submit", (e) => {
       }
       const nextRw = bRw || nextVs.length > 1 ? true : it.rewatch;
       const nextWc = nextRw ? Math.max(2, nextVs.length, it.watchCount || 2) : 1;
-      recs.push({ id: it.editId || theatreId(it.editKey), kind: "theatre", user: u, k: it.added ? (it.f.key || filmKey(it.title, it.releaseYear)) : it.editKey, added: !!it.added, hidden: false, title: it.title, year: it.releaseYear, date: bDate || it.dateLabel, venue: nextVenueStr, city: nextCity, people: nextPeople.join(", "), showtime: bShow || it.showtime, price: it.price, doubleBill: bDb ? true : it.doubleBill, imax: bImax ? true : it.imax, rerelease: bRe ? true : it.rerelease, rewatch: nextRw, watchCount: nextWc, note: it.note, at: now });
+      recs.push({ id: it.editId || theatreId(it.editKey), kind: "theatre", user: u, k: it.added ? (it.f.key || filmKey(it.title, it.releaseYear)) : it.editKey, added: !!it.added, hidden: false, title: it.title, year: it.releaseYear, date: bDate || it.dateLabel, venue: nextVenueStr, city: nextCity, people: nextPeople.join(", "), showtime: bShow || it.showtime, price: it.price, doubleBill: bDb ? true : it.doubleBill, imax: bImax ? true : it.imax, rerelease: bRe ? true : it.rerelease, hindiDub: bDub && !it.origHindi ? true : it.hindiDub, rewatch: nextRw, watchCount: nextWc, note: it.note, at: now });
     }
     const count = recs.length;
     THEATRE.selected.clear();
@@ -806,7 +819,7 @@ document.addEventListener("submit", (e) => {
   const isRw = !!f.elements.rewatch.checked || (parseInt(f.elements.watchCount.value, 10) > 1) || allVs.length > 1;
   THEATRE.edit = null;
   THEATRE.open = isNew ? id : key;
-  theatreSaveRec({ id, kind: "theatre", user: theatreUser(), k: isNew ? filmKey(title, year) : key, added: isNew || isAdded, hidden: false, title, year, date: f.elements.date.value.trim(), venue: venueStr, city: normCity(cityVal) || extractCity(allVs[0] || ""), people: f.elements.people.value.trim(), showtime: normShowtime(f.elements.showtime.value), price: f.elements.price.value.trim(), doubleBill: !!f.elements.doubleBill.checked, imax: !!f.elements.imax.checked, rerelease: !!f.elements.rerelease.checked, rewatch: isRw, watchCount: isRw ? Math.max(2, allVs.length, parseInt(f.elements.watchCount.value, 10) || 2) : 1, note: f.elements.note.value.trim(), at: new Date().toISOString() });
+  theatreSaveRec({ id, kind: "theatre", user: theatreUser(), k: isNew ? filmKey(title, year) : key, added: isNew || isAdded, hidden: false, title, year, date: f.elements.date.value.trim(), venue: venueStr, city: normCity(cityVal) || extractCity(allVs[0] || ""), people: f.elements.people.value.trim(), showtime: normShowtime(f.elements.showtime.value), price: f.elements.price.value.trim(), doubleBill: !!f.elements.doubleBill.checked, imax: !!f.elements.imax.checked, rerelease: !!f.elements.rerelease.checked, hindiDub: !!(f.elements.hindiDub && f.elements.hindiDub.checked), rewatch: isRw, watchCount: isRw ? Math.max(2, allVs.length, parseInt(f.elements.watchCount.value, 10) || 2) : 1, note: f.elements.note.value.trim(), at: new Date().toISOString() });
 });
 document.addEventListener("input", (e) => {
   if (!e.target || e.target.id !== "theatre-q") return;
