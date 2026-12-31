@@ -28,7 +28,7 @@ function listsLine(lists) {
   return `${plural(lists.length, "list")} holding ${plural(all.size, "film")}: you've seen ${fmtN(seen)} of them (${Math.round(seen / Math.max(1, all.size) * 100)}%).`;
 }
 /* ---------- Personal Theatre Archive (editorial poster wall + minimal toolbar + detail popup, editable when unlocked) ---------- */
-const THEATRE = { tab: "archive", q: "", year: "", venue: "", person: "", showtime: "", tag: "all", sort: "recent", open: null, edit: null, editDesc: false, selectMode: false, selected: new Set(), bulkMsg: "" };
+const THEATRE = { tab: "archive", q: "", year: "", venue: "", person: "", showtime: "", tag: "all", sort: "recent", open: null, edit: null, editDesc: false, selectMode: false, selected: new Set(), bulkMsg: "", showMissing: true };
 const THEATRE_BOOKINGS = [
   { t: "dunepartthree", name: "Dune: Part Three", y: 2026, d: "24 Dec 2026", v: "PVR Priya, Delhi", p: "₹530 (paid ₹128.65)", imax: 1, db: 1, s: "Evening" },
   { t: "king", name: "King", y: 2026, d: "24 Dec 2026", v: "Miraj Maximum, Gurgaon", p: "₹500 (paid ₹94.40)", db: 1, s: "Afternoon", tmdb: 1145110, poster: "/mCeqj456ZX9ylpdgOfUAdffF8xM.jpg" },
@@ -414,6 +414,7 @@ function theatreFilterItems(items) {
     if (THEATRE.tag === "dubbed" && !it.hindiDub) return false;
     if (THEATRE.tag === "notes" && !it.note) return false;
     if (THEATRE.tag === "price" && !it.hasPrice) return false;
+    if (THEATRE.tag === "missing" && !theatreMissingFields(it).length) return false;
     if (q) {
       const hay = `${it.title} ${it.releaseYear || ""} ${(it.venues || []).join(" ")} ${(it.cities || []).join(" ")} ${it.people.join(" ")} ${it.dateLabel} ${(it.showtimes || []).join(" ")} ${it.hindiDub ? "hindi dubbed" : ""} ${it.price} ${it.note}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -533,6 +534,35 @@ function theatreModalHtml(items, editable) {
   ].filter(Boolean).join("");
   return `<div class="th-modal-bg" data-thclosebg><div class="th-modal" role="dialog" aria-modal="true" aria-label="${esc(it.title)}"><button class="th-mclose" type="button" data-thclose aria-label="Close">×</button><div class="th-mgrid"><div class="th-mart">${theatrePosterImg(f, it.title, it.releaseYear)}</div><div class="th-mbody"><div class="th-mnum">Screening #${String(it.pos).padStart(3, "0")}</div><h3 class="th-mtitle">${esc(it.title)} ${it.releaseYear ? `<small>${it.releaseYear}</small>` : ""}</h3>${f.rating || f.liked ? `<div class="th-mrate">${f.rating ? `<span class="stars">${stars(f.rating)}</span>` : ""}${f.liked ? `<span class="heart">♥</span>` : ""}</div>` : ""}${badges ? `<div class="th-chips">${badges}</div>` : ""}${rows.length ? `<dl class="th-mdetails">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : `<p class="th-mempty">No booking details added yet.</p>`}${it.note ? `<p class="th-mnote">${esc(it.note)}</p>` : ""}<div class="th-mactions"><button class="th-btn-save" type="button" data-thclose ${dl(D.film(f))}>Open film page</button>${editable ? `<button class="th-btn-ghost" type="button" data-thedit="${esc(it.editKey)}">Edit details</button>` : ""}</div></div></div></div></div>`;
 }
+const TH_MISS_META = [
+  ["venue", "Cinema", `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg>`],
+  ["city", "City", `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 1 0-9 0C3.5 9.9 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.4"/></svg>`],
+  ["date", "Date", `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="3.2" width="11.6" height="10.6" rx="1.5"/><path d="M5.2 2v2.4M10.8 2v2.4M2.2 6.5h11.6"/></svg>`],
+  ["showtime", "Showtime", `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.6"/><path d="M8 5v3.2l2.1 1.4"/></svg>`],
+  ["people", "Companions", `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.5" r="2.4"/><path d="M3.2 13.5a4.8 4.8 0 0 1 9.6 0"/></svg>`],
+  ["price", "Price", `<span class="th-mico-rs">₹</span>`],
+];
+function theatreMissingFields(it) {
+  const out = [];
+  if (!(it.venues && it.venues.length)) out.push("venue");
+  if (!(it.cities && it.cities.length)) out.push("city");
+  if (!it.dateLabel && !it.year) out.push("date");
+  if (!(it.showtimes && it.showtimes.length)) out.push("showtime");
+  if (!(it.people && it.people.length)) out.push("people");
+  if (!it.hasPrice) out.push("price");
+  return out;
+}
+function theatreMissingIconsHtml(it, hasRate) {
+  const miss = theatreMissingFields(it);
+  if (!miss.length) return "";
+  const byK = new Map(TH_MISS_META.map((x) => [x[0], x]));
+  const tip = `Missing: ${miss.map((k) => byK.get(k)[1]).join(", ")}`;
+  return `<span class="th-pmiss${hasRate ? "" : " is-bot"}" title="${esc(tip)}" aria-label="${esc(tip)}">${miss.map((k) => { const x = byK.get(k); return `<i class="th-mico" title="Missing ${x[1]}" aria-hidden="true">${x[2]}</i>`; }).join("")}</span>`;
+}
+function theatreMissingLegendHtml(list) {
+  const nMiss = list.filter((it) => theatreMissingFields(it).length > 0).length;
+  return `<div class="th-miss-bar"><span class="th-miss-ttl">Missing (${nMiss}/${list.length})</span><span class="th-miss-keys">${TH_MISS_META.map(([, lbl, ico]) => `<span class="th-miss-key"><i class="th-mico" aria-hidden="true">${ico}</i>${lbl}</span>`).join("")}</span><button class="th-btn-ghost th-sm" type="button" data-thmissing-toggle>Hide</button></div>`;
+}
 function theatreCardsHtml(list, total, isMobile, allItems) {
   const editable = typeof canLog === "function" && canLog();
   const selMode = editable && THEATRE.selectMode;
@@ -546,9 +576,11 @@ function theatreCardsHtml(list, total, isMobile, allItems) {
     const tag = it.imax ? "IMAX" : it.rewatch ? `${it.watchCount || 2}×` : it.doubleBill ? "DB" : it.hindiDub ? "DUB" : "";
     const vBase = it.venue ? it.venue.split(",")[0] : "";
     const meta = vBase ? (it.venues && it.venues.length > 1 ? `${vBase} +${it.venues.length - 1}` : vBase) : (it.city || it.dateLabel || (it.releaseYear ? String(it.releaseYear) : ""));
-    return `<button class="th-poster${selMode ? " is-pick" : ""}${isSel ? " is-sel" : ""}" type="button" data-thopen="${esc(it.editKey)}" aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(it.title)}${selMode ? " select" : " details"}"><span class="th-pframe">${theatrePosterImg(f, it.title, it.releaseYear)}${selMode ? `<span class="th-psel" aria-hidden="true">${isSel ? "✓" : ""}</span>` : ""}${tag ? `<span class="th-ptag">${tag}</span>` : ""}${f.rating || f.liked ? `<span class="th-prate">${f.rating ? stars(f.rating) : ""}${f.liked ? " ♥" : ""}</span>` : ""}</span><span class="th-pcap"><span class="th-ptitle">${esc(it.title)}</span>${meta ? `<span class="th-pmeta">${esc(meta)}</span>` : ""}</span></button>`;
+    const missHtml = editable && THEATRE.showMissing ? theatreMissingIconsHtml(it, !!(f.rating || f.liked)) : "";
+    return `<button class="th-poster${selMode ? " is-pick" : ""}${isSel ? " is-sel" : ""}" type="button" data-thopen="${esc(it.editKey)}" aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(it.title)}${selMode ? " select" : " details"}"><span class="th-pframe">${theatrePosterImg(f, it.title, it.releaseYear)}${selMode ? `<span class="th-psel" aria-hidden="true">${isSel ? "✓" : ""}</span>` : ""}${tag ? `<span class="th-ptag">${tag}</span>` : ""}${missHtml}${f.rating || f.liked ? `<span class="th-prate">${f.rating ? stars(f.rating) : ""}${f.liked ? " ♥" : ""}</span>` : ""}</span><span class="th-pcap"><span class="th-ptitle">${esc(it.title)}</span>${meta ? `<span class="th-pmeta">${esc(meta)}</span>` : ""}</span></button>`;
   }).join("");
-  return count + `<div class="th-wall">${cards}</div>` + modal;
+  const legend = editable && THEATRE.showMissing ? theatreMissingLegendHtml(list) : "";
+  return count + legend + `<div class="th-wall">${cards}</div>` + modal;
 }
 function theatrePaidAmt(price, note) {
   const s = `${price || ""} ${note || ""}`;
@@ -751,8 +783,8 @@ function theatreArchiveHtml(lib, isMobile) {
     withPrice ? `<b>${fmtN(withPrice)}</b> priced` : "",
   ].filter(Boolean);
   const tabs = `<div class="th-tabs" role="tablist" aria-label="Theatre archive view">${[["archive", "Archive"], ["stats", "Stats"]].map(([k, l]) => `<button class="th-tab${THEATRE.tab === k ? " is-on" : ""}" type="button" role="tab" aria-selected="${THEATRE.tab === k}" data-thtab="${k}">${l}</button>`).join("")}</div>`;
-  const ledger = `<div class="th-ledger"><div class="th-ledger-left">${tabs}<div class="th-ledger-items">${ledgerParts.map((p) => `<span>${p}</span>`).join('<i aria-hidden="true">·</i>')}</div></div>${editable ? `<div class="th-ledger-acts">${THEATRE.tab === "archive" ? `<button class="th-btn-ghost${THEATRE.selectMode ? " is-on" : ""}" type="button" data-thselect-toggle>${THEATRE.selectMode ? "Done" : "Select"}</button>` : ""}<button class="th-btn-save" type="button" data-thadd>+ Add</button></div>` : ""}</div>`;
-  const tags = [["all", "All screenings"], ["imax", "IMAX"], ["double", "Double bills"], ["price", "With ticket price"], ["rewatch", "Theatre rewatches"], ["rerelease", "Re-releases"], ["dubbed", "Hindi dubbed"], ["notes", "With notes"]];
+  const ledger = `<div class="th-ledger"><div class="th-ledger-left">${tabs}<div class="th-ledger-items">${ledgerParts.map((p) => `<span>${p}</span>`).join('<i aria-hidden="true">·</i>')}</div></div>${editable ? `<div class="th-ledger-acts">${THEATRE.tab === "archive" ? `<button class="th-btn-ghost${THEATRE.showMissing ? " is-on" : ""}" type="button" data-thmissing-toggle title="Toggle temporary missing-data icons">Missing</button><button class="th-btn-ghost${THEATRE.selectMode ? " is-on" : ""}" type="button" data-thselect-toggle>${THEATRE.selectMode ? "Done" : "Select"}</button>` : ""}<button class="th-btn-save" type="button" data-thadd>+ Add</button></div>` : ""}</div>`;
+  const tags = [["all", "All screenings"], ["missing", "Missing details"], ["imax", "IMAX"], ["double", "Double bills"], ["price", "With ticket price"], ["rewatch", "Theatre rewatches"], ["rerelease", "Re-releases"], ["dubbed", "Hindi dubbed"], ["notes", "With notes"]];
   const yMap = new Map(), sMap = new Map(); for (const it of items) { if (it.year && it.year >= 2012) yMap.set(it.year, (yMap.get(it.year) || 0) + 1); for (const st of (it.showtimes || [])) sMap.set(st, (sMap.get(st) || 0) + 1); } const yearOpts = [...yMap.entries()].sort((a, b) => b[0] - a[0]).map(([y, n]) => [String(y), `${y} (${n})`]);
   const showOpts = TH_SHOWTIMES.filter((st) => sMap.has(st)).map((st) => [st, `${st} (${sMap.get(st)})`]);
   const sorts = [["recent", "Latest first"], ["oldest", "Earliest first"], ["year-desc", "Watch year (newest)"], ["year-asc", "Watch year (oldest)"], ["rating", "Highest rated"]];
@@ -811,11 +843,12 @@ document.addEventListener("change", (e) => {
 });
 document.addEventListener("click", (e) => {
   if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-thclosebg")) { THEATRE.open = null; THEATRE.edit = null; theatreRedraw(); return; }
-  const t = e.target.closest && e.target.closest("[data-thtab],[data-thopen],[data-thclose],[data-thclear],[data-thpick-person],[data-thselect-toggle],[data-thselect-all],[data-thselect-clear],[data-thadd-venue],[data-thdel-venue],[data-thedit],[data-thadd],[data-thcancel],[data-threset],[data-thremove],[data-theditdesc],[data-thdesccancel],[data-thdescreset]");
+  const t = e.target.closest && e.target.closest("[data-thtab],[data-thopen],[data-thclose],[data-thclear],[data-thpick-person],[data-thmissing-toggle],[data-thselect-toggle],[data-thselect-all],[data-thselect-clear],[data-thadd-venue],[data-thdel-venue],[data-thedit],[data-thadd],[data-thcancel],[data-threset],[data-thremove],[data-theditdesc],[data-thdesccancel],[data-thdescreset]");
   if (!t) return;
   if (t.dataset.thtab != null) { THEATRE.tab = t.dataset.thtab; THEATRE.open = null; THEATRE.edit = null; THEATRE.selectMode = false; THEATRE.selected.clear(); THEATRE.bulkMsg = ""; theatreRedraw(); return; }
   if (t.hasAttribute("data-thadd-venue")) { const box = t.closest("[data-thextra-venues]"); theatreAppendVenueRow(box && box.querySelector("[data-thev-list]")); return; }
   if (t.hasAttribute("data-thdel-venue")) { const row = t.closest(".th-evrow"); if (row) row.remove(); return; }
+  if (t.hasAttribute("data-thmissing-toggle")) { THEATRE.showMissing = !THEATRE.showMissing; theatreRedraw(); return; }
   if (t.hasAttribute("data-thselect-toggle")) { THEATRE.selectMode = !THEATRE.selectMode; THEATRE.selected.clear(); THEATRE.bulkMsg = ""; THEATRE.open = null; THEATRE.edit = null; theatreRedraw(); return; }
   if (t.hasAttribute("data-thselect-all")) {
     const lib = theatreCurrentLib(), L = theatreList(lib);
