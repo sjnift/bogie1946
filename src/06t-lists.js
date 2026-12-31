@@ -30,57 +30,57 @@ function listsLine(lists) {
 /* ---------- Personal Theatre Archive (editorial poster wall + minimal toolbar + detail popup, editable when unlocked) ---------- */
 const THEATRE = { tab: "archive", q: "", year: "", venue: "", person: "", showtime: "", tag: "all", sort: "recent", open: null, edit: null, editDesc: false, selectMode: false, selected: new Set(), bulkMsg: "" };
 const THEATRE_BOOKINGS = [
-  { t: "dunepartthree", y: 2026, d: "24 Dec 2026", v: "PVR Priya, Delhi", p: "₹530 (paid ₹128.65)", imax: 1, db: 1, s: "Evening" },
-  { t: "king", y: 2026, d: "24 Dec 2026", v: "Miraj Maximum, Gurgaon", p: "₹500 (paid ₹94.40)", db: 1, s: "Afternoon" },
-  { t: "ramayana", y: 2026, d: "24 Nov 2026", v: "PVR MGF, Gurgaon", p: "₹396 for 4 (paid ₹485.68)", s: "Afternoon" },
-   { t: "ramayanariseofalegend", y: 2026, d: "24 Nov 2026", v: "PVR MGF, Gurgaon", p: "₹396 for 4 (paid ₹485.68)", s: "Afternoon" },
-  { t: "martysupreme", y: 2025, d: "27 Jan 2026", v: "PVR Select Citywalk, Delhi", p: "₹447 for 3 (paid ₹400.88)", s: "Evening" },
-  { t: "avatarfireandash", y: 2025, d: "31 Dec 2025", v: "PVR Priya, Delhi", p: "₹470 (paid ₹87.32)", imax: 1, s: "Evening" },
-  { t: "dhurandhar", y: 2025, d: "9 Dec 2025", v: "Delite Cinema, Delhi", p: "₹315 for 3 (paid ₹318.85)", s: "Afternoon" },
-  { t: "onebattleafteranother", y: 2025, d: "30 Sep 2025", v: "PVR Priya, Delhi", p: "₹996 for 4 (paid ₹1,137.60)", imax: 1, s: "Night" },
-  { t: "weapons", y: 2025, d: "12 Aug 2025", v: "PVR Anupam Saket, Delhi", p: "₹198 for 2 (paid ₹193.34)", s: "Morning" },
-  { t: "finaldestinationbloodlines", y: 2025, d: "20 May 2025", v: "INOX AIPL Joy Street, Gurgaon", p: "", s: "Evening" },
-  { t: "sinners", y: 2025, d: "22 Apr 2025", v: "PVR Select Citywalk, Delhi", p: "₹597 for 3 (paid ₹689.04)", imax: 1, s: "Night" },
-  { t: "duneparttwo", y: 2024, d: "29 Feb 2024", v: "PVR Priya, Delhi", p: "₹500 for 2 (paid ₹584.96)", imax: 1, s: "Morning" },
-  { t: "veerzaara", y: 2004, d: "14 Feb 2024", v: "PVR Promenade, Delhi", p: "₹112 (paid ₹135.52)", s: "Evening" },
-  { t: "animal", y: 2023, d: "1 Dec 2023", v: "Miraj Maximum, Gurgaon", p: "₹1,050 for 3 (paid ₹1,205.76)", s: "Afternoon" },
-  { t: "jawan", y: 2023, d: "9 Sep 2023", v: "PVR Priya, Delhi", p: "₹450 (paid ₹511.36)", imax: 1, s: "Morning" },
-  { t: "oppenheimer", y: 2023, d: "9 Aug 2023", v: "PVR Priya, Delhi", p: "₹200 (paid ₹231.86)", imax: 1, s: "Morning" },
-  { t: "interstellar", y: 2014, d: "18 Jul 2023", v: "PVR Select Citywalk, Delhi", p: "₹150 (paid ₹175.96)", s: "Evening" },
-  { t: "thedarkknight", y: 2008, d: "17 Jul 2023", v: "PVR Select Citywalk, Delhi", p: "₹150 (paid ₹140.82)", s: "Evening" },
-  { t: "tar", y: 2022, d: "13 Mar 2023", v: "PVR Select Citywalk, Delhi", p: "₹150 (paid ₹178.32)", s: "Evening" },
-  { t: "thebatman", y: 2022, d: "8 Mar 2022", v: "Cinepolis P&M Mall, Patna", p: "₹220 (paid ₹254.22)", s: "Afternoon" },
-  { t: "spidermannowayhome", y: 2021, d: "16 Dec 2021", v: "Mona 70mm, Patna", p: "₹720 for 3 (paid ₹715.58)", s: "Evening" },
-  { t: "dune", y: 2021, d: "28 Oct 2021", v: "Cinepolis P&M Mall, Patna", p: "₹290 (paid ₹255.12)", db: 1, s: "Evening" },
-  { t: "thelastduel", y: 2021, d: "28 Oct 2021", v: "Cinepolis P&M Mall, Patna", p: "₹250 (paid ₹215.12)", db: 1, s: "Afternoon" },
-  { t: "notimetodie", y: 2021, d: "30 Sep 2021", v: "PVR MGF, Gurgaon", p: "₹250 (paid ₹215.12)", s: "Morning" },
-  { t: "shangchiandthelegendofthetenrings", y: 2021, d: "11 Sep 2021", v: "Cinepolis P&M Mall, Patna", p: "₹1,080 for 4 (paid ₹1,140.48)", s: "Afternoon" },
-  { t: "godzillavskong", y: 2021, d: "28 Mar 2021", v: "Cinepolis P&M Mall, Patna", p: "₹920 for 4 (paid ₹956.88)", s: "Afternoon" },
-  { t: "shubhmangalzyadasaavdhan", y: 2020, d: "8 Mar 2020", v: "PVR Celebration Mall, Udaipur", p: "₹320 for 2 (paid ₹466.64)", s: "Morning" },
-  { t: "littlewomen", y: 2019, d: "26 Feb 2020", v: "PVR Logix, Noida", p: "₹368 for 2 (paid ₹424.64)", s: "Afternoon" },
-  { t: "jawaanijaaneman", y: 2020, d: "13 Feb 2020", v: "PVR Chanakya, Delhi", p: "₹460 for 2 (paid ₹68.44)", s: "Night" },
-  { t: "aamis", y: 2019, d: "27 Nov 2019", v: "Cinepolis DLF Avenue, Saket", p: "₹200 (paid ₹129.50)", s: "Evening" },
-  { t: "titanic", y: 1997, d: "24 Oct 2019", v: "Cinepolis DLF Avenue, Saket", p: "₹112 (paid ₹41.50)", s: "Afternoon" },
-  { t: "joker", y: 2019, d: "11 Oct 2019", v: "Cinepolis P&M Mall, Patna", p: "₹750 for 3 (paid ₹613.28)", s: "Evening" },
-  { t: "freesolo", y: 2018, d: "15 Apr 2019", v: "PVR MGF, Gurgaon", p: "₹253 (paid ₹290.76)", s: "Evening" },
-  { t: "superdeluxe", y: 2019, d: "1 Apr 2019", v: "PVR MGF, Gurgaon", p: "₹184 (paid ₹210.96)", s: "Morning" },
-  { t: "gullyboy", y: 2019, d: "22 Feb 2019", v: "PVR Anupam Saket, Delhi", p: "₹276 for 2 (paid ₹316.12)", s: "Morning" },
-  { t: "spidermanintothespiderverse", y: 2018, d: "14 Dec 2018", v: "PVR Anupam Saket, Delhi", p: "₹350 for 2 (paid ₹226.92)", s: "Afternoon" },
-  { t: "andhadhun", y: 2018, d: "5 Oct 2018", v: "PVR Anupam Saket, Delhi", p: "₹130 (paid ₹150.06)", s: "Morning" },
-  { t: "manmarziyaan", y: 2018, d: "14 Sep 2018", v: "PVR Anupam Saket, Delhi", p: "₹260 for 2 (paid ₹300.12)", s: "Morning" },
-  { t: "missionimpossiblefallout", y: 2018, d: "2 Aug 2018", v: "PVR Plaza, CP, Delhi", p: "₹175 (paid ₹208.04)", s: "Evening" },
-  { t: "avengersinfinitywar", y: 2018, d: "27 Apr 2018", v: "PVR Promenade, Delhi", p: "₹880 for 2 (paid ₹696.08)", s: "Afternoon" },
-  { t: "thepost", y: 2017, d: "23 Jan 2018", v: "PVR Anupam Saket, Delhi", p: "₹300 for 2 (paid ₹216.08)", s: "Evening" },
-  { t: "tigerzindahai", y: 2017, d: "29 Dec 2017", v: "Regent Theatre, Patna", p: "₹480 for 3 (paid ₹557.88)", s: "Afternoon" },
-  { t: "newton", y: 2017, d: "24 Sep 2017", v: "PVR Anupam Saket, Delhi", p: "₹350 for 2 (paid ₹243.08)", s: "Afternoon" },
-  { t: "it", y: 2017, d: "18 Sep 2017", v: "PVR Anupam Saket, Delhi", p: "₹300 for 2 (paid ₹216.08)", s: "Evening" },
-  { t: "jabharrymetsejal", y: 2017, d: "4 Aug 2017", v: "PVR Plaza, CP, Delhi", p: "₹400 (paid ₹334.04)", s: "Morning" },
-  { t: "dunkirk", y: 2017, d: "22 Jul 2017", v: "Cinepolis P&M Mall, Patna", p: "₹400 for 2 (paid ₹363.72)", s: "Evening" },
-  { t: "jaggajasoos", y: 2017, d: "15 Jul 2017", v: "Regent Theatre, Patna", p: "₹280 for 2 (paid ₹180.12)", s: "Evening" },
-  { t: "raees", y: 2017, d: "25 Jan 2017", v: "PVR Plaza, CP, Delhi", p: "₹375 (paid ₹404.76)", s: "Morning" },
-  { t: "lalaland", y: 2016, d: "19 Dec 2016", v: "PVR Anupam Saket, Delhi", p: "₹150 for 2 (paid ₹134.52)", s: "Morning" },
-  { t: "fantasticbeastsandwheretofindthem", y: 2016, d: "24 Nov 2016", v: "PVR Plaza, CP, Delhi", p: "₹350 for 2 (paid ₹309.52)", s: "Evening" },
-  { t: "pk", y: 2014, d: "19 Dec 2014", v: "Mona 70mm, Patna", p: "₹280 for 2 (paid ₹313.70)", s: "Morning" },
+  { t: "dunepartthree", name: "Dune: Part Three", y: 2026, d: "24 Dec 2026", v: "PVR Priya, Delhi", p: "₹530 (paid ₹128.65)", imax: 1, db: 1, s: "Evening" },
+  { t: "king", name: "King", y: 2026, d: "24 Dec 2026", v: "Miraj Maximum, Gurgaon", p: "₹500 (paid ₹94.40)", db: 1, s: "Afternoon" },
+  { t: "ramayana", name: "Ramayana", y: 2026, d: "24 Nov 2026", v: "PVR MGF, Gurgaon", p: "₹396 for 4 (paid ₹485.68)", s: "Afternoon" },
+  { alias: 1, t: "ramayanariseofalegend", y: 2026, d: "24 Nov 2026", v: "PVR MGF, Gurgaon", p: "₹396 for 4 (paid ₹485.68)", s: "Afternoon" },
+  { t: "martysupreme", name: "Marty Supreme", y: 2025, d: "27 Jan 2026", v: "PVR Select Citywalk, Delhi", p: "₹447 for 3 (paid ₹400.88)", s: "Evening" },
+  { t: "avatarfireandash", name: "Avatar: Fire and Ash", y: 2025, d: "31 Dec 2025", v: "PVR Priya, Delhi", p: "₹470 (paid ₹87.32)", imax: 1, s: "Evening" },
+  { t: "dhurandhar", name: "Dhurandhar", y: 2025, d: "9 Dec 2025", v: "Delite Cinema, Delhi", p: "₹315 for 3 (paid ₹318.85)", s: "Afternoon" },
+  { t: "onebattleafteranother", name: "One Battle After Another", y: 2025, d: "30 Sep 2025", v: "PVR Priya, Delhi", p: "₹996 for 4 (paid ₹1,137.60)", imax: 1, s: "Night" },
+  { t: "weapons", name: "Weapons", y: 2025, d: "12 Aug 2025", v: "PVR Anupam Saket, Delhi", p: "₹198 for 2 (paid ₹193.34)", s: "Morning" },
+  { t: "finaldestinationbloodlines", name: "Final Destination Bloodlines", y: 2025, d: "20 May 2025", v: "INOX AIPL Joy Street, Gurgaon", p: "", s: "Evening" },
+  { t: "sinners", name: "Sinners", y: 2025, d: "22 Apr 2025", v: "PVR Select Citywalk, Delhi", p: "₹597 for 3 (paid ₹689.04)", imax: 1, s: "Night" },
+  { t: "duneparttwo", name: "Dune: Part Two", y: 2024, d: "29 Feb 2024", v: "PVR Priya, Delhi", p: "₹500 for 2 (paid ₹584.96)", imax: 1, s: "Morning" },
+  { t: "veerzaara", name: "Veer-Zaara", y: 2004, d: "14 Feb 2024", v: "PVR Promenade, Delhi", p: "₹112 (paid ₹135.52)", s: "Evening" },
+  { t: "animal", name: "Animal", y: 2023, d: "1 Dec 2023", v: "Miraj Maximum, Gurgaon", p: "₹1,050 for 3 (paid ₹1,205.76)", s: "Afternoon" },
+  { t: "jawan", name: "Jawan", y: 2023, d: "9 Sep 2023", v: "PVR Priya, Delhi", p: "₹450 (paid ₹511.36)", imax: 1, s: "Morning" },
+  { t: "oppenheimer", name: "Oppenheimer", y: 2023, d: "9 Aug 2023", v: "PVR Priya, Delhi", p: "₹200 (paid ₹231.86)", imax: 1, s: "Morning" },
+  { t: "interstellar", name: "Interstellar", y: 2014, d: "18 Jul 2023", v: "PVR Select Citywalk, Delhi", p: "₹150 (paid ₹175.96)", s: "Evening" },
+  { t: "thedarkknight", name: "The Dark Knight", y: 2008, d: "17 Jul 2023", v: "PVR Select Citywalk, Delhi", p: "₹150 (paid ₹140.82)", s: "Evening" },
+  { t: "tar", name: "Tár", y: 2022, d: "13 Mar 2023", v: "PVR Select Citywalk, Delhi", p: "₹150 (paid ₹178.32)", s: "Evening" },
+  { t: "thebatman", name: "The Batman", y: 2022, d: "8 Mar 2022", v: "Cinepolis P&M Mall, Patna", p: "₹220 (paid ₹254.22)", s: "Afternoon" },
+  { t: "spidermannowayhome", name: "Spider-Man: No Way Home", y: 2021, d: "16 Dec 2021", v: "Mona 70mm, Patna", p: "₹720 for 3 (paid ₹715.58)", s: "Evening" },
+  { t: "dune", name: "Dune", y: 2021, d: "28 Oct 2021", v: "Cinepolis P&M Mall, Patna", p: "₹290 (paid ₹255.12)", db: 1, s: "Evening" },
+  { t: "thelastduel", name: "The Last Duel", y: 2021, d: "28 Oct 2021", v: "Cinepolis P&M Mall, Patna", p: "₹250 (paid ₹215.12)", db: 1, s: "Afternoon" },
+  { t: "notimetodie", name: "No Time to Die", y: 2021, d: "30 Sep 2021", v: "PVR MGF, Gurgaon", p: "₹250 (paid ₹215.12)", s: "Morning" },
+  { t: "shangchiandthelegendofthetenrings", name: "Shang-Chi and the Legend of the Ten Rings", y: 2021, d: "11 Sep 2021", v: "Cinepolis P&M Mall, Patna", p: "₹1,080 for 4 (paid ₹1,140.48)", s: "Afternoon" },
+  { t: "godzillavskong", name: "Godzilla vs. Kong", y: 2021, d: "28 Mar 2021", v: "Cinepolis P&M Mall, Patna", p: "₹920 for 4 (paid ₹956.88)", s: "Afternoon" },
+  { t: "shubhmangalzyadasaavdhan", name: "Shubh Mangal Zyada Saavdhan", y: 2020, d: "8 Mar 2020", v: "PVR Celebration Mall, Udaipur", p: "₹320 for 2 (paid ₹466.64)", s: "Morning" },
+  { t: "littlewomen", name: "Little Women", y: 2019, d: "26 Feb 2020", v: "PVR Logix, Noida", p: "₹368 for 2 (paid ₹424.64)", s: "Afternoon" },
+  { t: "jawaanijaaneman", name: "Jawaani Jaaneman", y: 2020, d: "13 Feb 2020", v: "PVR Chanakya, Delhi", p: "₹460 for 2 (paid ₹68.44)", s: "Night" },
+  { t: "aamis", name: "Aamis", y: 2019, d: "27 Nov 2019", v: "Cinepolis DLF Avenue, Saket", p: "₹200 (paid ₹129.50)", s: "Evening" },
+  { t: "titanic", name: "Titanic", y: 1997, d: "24 Oct 2019", v: "Cinepolis DLF Avenue, Saket", p: "₹112 (paid ₹41.50)", s: "Afternoon" },
+  { t: "joker", name: "Joker", y: 2019, d: "11 Oct 2019", v: "Cinepolis P&M Mall, Patna", p: "₹750 for 3 (paid ₹613.28)", s: "Evening" },
+  { t: "freesolo", name: "Free Solo", y: 2018, d: "15 Apr 2019", v: "PVR MGF, Gurgaon", p: "₹253 (paid ₹290.76)", s: "Evening" },
+  { t: "superdeluxe", name: "Super Deluxe", y: 2019, d: "1 Apr 2019", v: "PVR MGF, Gurgaon", p: "₹184 (paid ₹210.96)", s: "Morning" },
+  { t: "gullyboy", name: "Gully Boy", y: 2019, d: "22 Feb 2019", v: "PVR Anupam Saket, Delhi", p: "₹276 for 2 (paid ₹316.12)", s: "Morning" },
+  { t: "spidermanintothespiderverse", name: "Spider-Man: Into the Spider-Verse", y: 2018, d: "14 Dec 2018", v: "PVR Anupam Saket, Delhi", p: "₹350 for 2 (paid ₹226.92)", s: "Afternoon" },
+  { t: "andhadhun", name: "Andhadhun", y: 2018, d: "5 Oct 2018", v: "PVR Anupam Saket, Delhi", p: "₹130 (paid ₹150.06)", s: "Morning" },
+  { t: "manmarziyaan", name: "Manmarziyaan", y: 2018, d: "14 Sep 2018", v: "PVR Anupam Saket, Delhi", p: "₹260 for 2 (paid ₹300.12)", s: "Morning" },
+  { t: "missionimpossiblefallout", name: "Mission: Impossible – Fallout", y: 2018, d: "2 Aug 2018", v: "PVR Plaza, CP, Delhi", p: "₹175 (paid ₹208.04)", s: "Evening" },
+  { t: "avengersinfinitywar", name: "Avengers: Infinity War", y: 2018, d: "27 Apr 2018", v: "PVR Promenade, Delhi", p: "₹880 for 2 (paid ₹696.08)", s: "Afternoon" },
+  { t: "thepost", name: "The Post", y: 2017, d: "23 Jan 2018", v: "PVR Anupam Saket, Delhi", p: "₹300 for 2 (paid ₹216.08)", s: "Evening" },
+  { t: "tigerzindahai", name: "Tiger Zinda Hai", y: 2017, d: "29 Dec 2017", v: "Regent Theatre, Patna", p: "₹480 for 3 (paid ₹557.88)", s: "Afternoon" },
+  { t: "newton", name: "Newton", y: 2017, d: "24 Sep 2017", v: "PVR Anupam Saket, Delhi", p: "₹350 for 2 (paid ₹243.08)", s: "Afternoon" },
+  { t: "it", name: "It", y: 2017, d: "18 Sep 2017", v: "PVR Anupam Saket, Delhi", p: "₹300 for 2 (paid ₹216.08)", s: "Evening" },
+  { t: "jabharrymetsejal", name: "Jab Harry Met Sejal", y: 2017, d: "4 Aug 2017", v: "PVR Plaza, CP, Delhi", p: "₹400 (paid ₹334.04)", s: "Morning" },
+  { t: "dunkirk", name: "Dunkirk", y: 2017, d: "22 Jul 2017", v: "Cinepolis P&M Mall, Patna", p: "₹400 for 2 (paid ₹363.72)", s: "Evening" },
+  { t: "jaggajasoos", name: "Jagga Jasoos", y: 2017, d: "15 Jul 2017", v: "Regent Theatre, Patna", p: "₹280 for 2 (paid ₹180.12)", s: "Evening" },
+  { t: "raees", name: "Raees", y: 2017, d: "25 Jan 2017", v: "PVR Plaza, CP, Delhi", p: "₹375 (paid ₹404.76)", s: "Morning" },
+  { t: "lalaland", name: "La La Land", y: 2016, d: "19 Dec 2016", v: "PVR Anupam Saket, Delhi", p: "₹150 for 2 (paid ₹134.52)", s: "Morning" },
+  { t: "fantasticbeastsandwheretofindthem", name: "Fantastic Beasts and Where to Find Them", y: 2016, d: "24 Nov 2016", v: "PVR Plaza, CP, Delhi", p: "₹350 for 2 (paid ₹309.52)", s: "Evening" },
+  { t: "pk", name: "PK", y: 2014, d: "19 Dec 2014", v: "Mona 70mm, Patna", p: "₹280 for 2 (paid ₹313.70)", s: "Morning" },
 ];
 const THEATRE_WATCH_YEAR = {
   zero: 2018, themanwhofeelsnopain: 2019, mardkodardnahihota: 2019, tenet: 2020,
@@ -238,7 +238,7 @@ function parseTheatreItems(L, lib) {
   const rShow = new RegExp("show\\s*time\\s*[-:]\\s*(.+?)" + stop, "i");
   const rPrice = new RegExp("ticket\\s*price\\s*[-:]\\s*(.+?)" + stop, "i");
   const genericVenues = new Set(["", "PVR", "Cinepolis", "INOX", "Mona", "Regent", "Select Citywalk IMAX", "Cinepolis P&M Mall, Patna", "Mona 70mm, Patna", "Regent Theatre, Patna"]);
-  const out = [];
+  const out = [], matchedBk = new Set();
   for (const x of L.items) {
     const f = x.f, note = x.note || "", ov = edits.byKey.get(f.key);
     if (ov && ov.hidden) continue;
@@ -279,6 +279,7 @@ function parseTheatreItems(L, lib) {
     let rewatch = watchCount > 1;
     const bk = matchTheatreBooking(f.name, f.year);
     if (bk) {
+      matchedBk.add(bk.t); if (bk.t === "ramayanariseofalegend") matchedBk.add("ramayana");
       if (bk.v && genericVenues.has(venue)) venue = bk.v;
       if (bk.p && !price) price = bk.p;
       if (bk.d && !dateLabel) dateLabel = bk.d;
@@ -333,9 +334,46 @@ function parseTheatreItems(L, lib) {
     const city = cities[0] || "";
     const people = splitPeopleList(rec.people);
 const bkAdd = matchTheatreBooking(rec.title, rec.year);
+    if (bkAdd) { matchedBk.add(bkAdd.t); if (bkAdd.t === "ramayanariseofalegend") matchedBk.add("ramayana"); }
 const addShowtime = normShowtime(rec.showtime) || (bkAdd && bkAdd.s) || "";
     const hasPrice = !!rec.price || /rupees|ticket\s*price|₹/i.test(rec.note || "");
     out.push({ editKey: rec.id, editId: rec.id, edited: true, added: true, f: matched, title: rec.title, releaseYear: rec.year, pos: nextPos, note: rec.note || "", dDate: "", dateLabel, year, venue, venues, city, cities, people, showtime: addShowtime, price: rec.price || "", doubleBill: !!rec.doubleBill, imax: !!rec.imax, rerelease: !!rec.rerelease, origHindi: isHindiOriginal(matched), hindiDub: !isHindiOriginal(matched) && !!rec.hindiDub, rewatch: !!rec.rewatch || (+rec.watchCount > 1), watchCount: (!!rec.rewatch || (+rec.watchCount > 1)) ? Math.max(2, parseInt(rec.watchCount, 10) || 2) : 1, hasPrice });
+  }
+  for (const bk of THEATRE_BOOKINGS.slice().reverse()) {
+    if (!bk.name || bk.alias || matchedBk.has(bk.t)) continue;
+    const matched = filmsByTitle.get(titleKey(bk.name, bk.y)) || { key: filmKey(bk.name, bk.y), name: bk.name, year: bk.y, rating: null, liked: false, entries: [], reviews: 0, uri: "", listed: true };
+    const autoKey = matched.key;
+    const ov = edits.byKey.get(autoKey) || null;
+    if (ov && ov.hidden) continue;
+    nextPos++;
+    let title = bk.name, releaseYear = bk.y, dateLabel = bk.d || "", venues = splitVenues(bk.v), venue = venues[0] || "";
+    let city = extractCity(venue), people = [], showtime = normShowtime(bk.s), price = bk.p || "";
+    let doubleBill = !!bk.db, imax = !!bk.imax, rerelease = false, rewatch = false, watchCount = 1, finalNote = "";
+    const origHindi = isHindiOriginal(matched);
+    let hindiDub = false;
+    if (ov) {
+      if (ov.title) title = ov.title;
+      if (ov.year) releaseYear = ov.year;
+      dateLabel = ov.date;
+      const ovVs = splitVenues(ov.venue);
+      venue = ovVs[0] || "";
+      venues = ovVs;
+      city = ov.city != null && ov.city !== "" ? normCity(ov.city) : (extractCity(venue) || "");
+      people = splitPeopleList(ov.people);
+      showtime = normShowtime(ov.showtime) || showtime;
+      price = ov.price;
+      doubleBill = !!ov.doubleBill;
+      imax = !!ov.imax;
+      rerelease = !!ov.rerelease;
+      hindiDub = !origHindi && !!ov.hindiDub;
+      rewatch = !!ov.rewatch || (+ov.watchCount > 1);
+      watchCount = rewatch ? Math.max(2, parseInt(ov.watchCount, 10) || 2) : 1;
+      finalNote = ov.note;
+    }
+    const year = extractWatchYear(dateLabel);
+    const cities = [...new Set([city, ...venues.map(extractCity)].filter(Boolean))];
+    const hasPrice = !!price || /rupees|ticket\s*price|₹/i.test(finalNote);
+    out.push({ editKey: autoKey, editId: ov ? ov.id : theatreId(autoKey), edited: !!ov, added: false, f: matched, title, releaseYear, pos: nextPos, note: finalNote, dDate: "", dateLabel, year, venue, venues, city: cities[0] || "", cities, people, showtime, price, doubleBill, imax, rerelease, origHindi, hindiDub, rewatch, watchCount, hasPrice });
   }
   return out;
 }
