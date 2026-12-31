@@ -679,10 +679,26 @@ function theatreVenueModalHtml(vName, items) { const atV = items.filter((i) => (
 }
 function theatreDownloadPng(canvas, filename) {
   try {
-    const a = document.createElement("a");
-    a.download = filename;
-    a.href = canvas.toDataURL("image/png");
-    document.body.appendChild(a); a.click(); a.remove();
+    const url = canvas.toDataURL("image/png");
+    const old = document.getElementById("th-png-preview");
+    if (old) old.remove();
+    const isWrap = /wrapped/i.test(filename || "");
+    const title = isWrap ? "Theatre Wrapped" : "Ticket Stub";
+    const bg = document.createElement("div");
+    bg.id = "th-png-preview";
+    bg.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(8,7,12,.86);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;";
+    const box = document.createElement("div");
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", title);
+    box.style.cssText = "background:#14121a;border:1px solid rgba(232,193,112,.35);border-radius:16px;padding:16px;max-width:min(94vw,860px);max-height:92vh;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 64px rgba(0,0,0,.65);";
+    box.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;"><b style="font:650 16px/1.2 Georgia,serif;color:#f7f4ec;">${esc(title)}</b><button type="button" data-thpng-close aria-label="Close" style="background:none;border:0;color:#c9c3b8;font-size:24px;line-height:1;cursor:pointer;padding:2px 6px;">×</button></div><div style="overflow:auto;display:flex;justify-content:center;"><img src="${url}" alt="${esc(title)}" style="max-width:100%;max-height:74vh;width:auto;height:auto;border-radius:10px;display:block;border:1px solid rgba(255,255,255,.1);"></div><div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;"><a href="${url}" download="${esc(filename)}" class="th-btn-save" style="text-decoration:none;display:inline-flex;align-items:center;">Download PNG</a><button type="button" class="th-btn-ghost" data-thpng-close>Close</button></div>`;
+    const close = () => { bg.remove(); document.removeEventListener("keydown", onKey); };
+    const onKey = (ev) => { if (ev.key === "Escape") close(); };
+    bg.addEventListener("click", (ev) => { if (ev.target === bg || (ev.target.closest && ev.target.closest("[data-thpng-close]"))) close(); });
+    document.addEventListener("keydown", onKey);
+    bg.appendChild(box);
+    document.body.appendChild(bg);
   } catch (_) {}
 }
 function theatreDownloadStub(it) {
@@ -1077,7 +1093,7 @@ function theatreInsightsHtml(items, lib, ctx) { const { avgAll, ratedItems, yrLi
   const tasteRight = `<section class="th-st-card"><div class="th-st-h"><h3>Theatre highlights</h3><span>Milestones</span></div><div class="th-st-ext">${milestones.map(([k, v, dr]) => `<button class="th-st-erow" type="button" ${dl(dr)}><span>${esc(k)}</span><b>${esc(v)}</b></button>`).join("")}</div></section>`;
   const craftRow = [miniPeopleCard("Composers", composers, 5, "theatres"), miniPeopleCard("Writers", writers, 5, "theatres"), miniPeopleCard("Cinematographers", dop, 5, "theatres")].filter(Boolean).join("");
   const habitsRow = [rankCard("Most visited cinemas", venues, 7, "", spendFoot, "venue"), rankCard("Who you watch with", companions, 7, "watched with", soloFoot, "buddy")].filter(Boolean).join("");
-  const insightsSec = theatreInsightsHtml(items, lib, { avgAll, ratedItems, yrList, genres, langs, venues, companions, actors, actresses, directors, imaxItems, soloItems, showGroups, rewatchItems, reItems, doubleItems, dubbedItems }); const wrapOpts = [["all", "All-time archive"], ...yrList.slice().reverse().filter((y) => y.count >= 2).map((y) => [String(y.year), `${y.year} (${y.count})`])]; const wrappedBar = `<div class="th-wrap-bar"><div><span class="th-st-kicker">Shareable card</span><b>Theatre Wrapped</b></div><div class="th-wrap-ctl"><select class="th-sel" data-thwrap-yr aria-label="Wrapped year">${wrapOpts.map(([k, l]) => `<option value="${esc(k)}"${THEATRE.wrappedYr === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select><button class="th-btn-save" type="button" data-thwrap-go>Save PNG</button></div></div>`; const spotSec = theatreSpotlightHtml(items), citySec = theatreCityChaptersHtml(items), spendSec = theatreSpendTrackerHtml(items), heatSec = theatreHeatmapHtml(items), monthSec = theatreMonthlyRhythmHtml(items), missSec = theatreMissedRegretHtml(items, lib); return `<div class="th-st">${kpis ? `<div class="th-st-kpis">${kpis}</div>` : ""}${wrappedBar}${insightsSec}${yrChart}${heatSec}${monthSec}${portraitShelf("On screen", "Most featured actors", actors, 10, "theatres")}${portraitShelf("On screen", "Most featured actresses", actresses, 10, "theatres")}${portraitShelf("Behind the lens", "Most featured directors", directors, 6, "theatres")}${craftRow ? `<section class="th-st-sec"><div class="th-st-sh"><div><span class="th-st-kicker">Craft</span><h2>Behind the camera</h2></div></div><div class="th-st-grid3">${craftRow}</div></section>` : ""}${habitsRow ? `<section class="th-st-sec"><div class="th-st-sh"><div><span class="th-st-kicker">Cinema habits</span><h2>Venues &amp; company</h2></div></div><div class="th-st-grid2">${habitsRow}</div></section>` : ""}${citySec}${spendSec}${spotSec}${missSec}<section class="th-st-sec"><div class="th-st-sh"><div><span class="th-st-kicker">Taste &amp; milestones</span><h2>Ratings, genres &amp; highlights</h2></div></div><div class="th-st-grid2">${tasteLeft}${tasteRight}</div></section></div>`;
+  const insightsSec = theatreInsightsHtml(items, lib, { avgAll, ratedItems, yrList, genres, langs, venues, companions, actors, actresses, directors, imaxItems, soloItems, showGroups, rewatchItems, reItems, doubleItems, dubbedItems }); const wrapOpts = [["all", "All-time archive"], ...yrList.slice().reverse().filter((y) => y.count >= 2).map((y) => [String(y.year), `${y.year} (${y.count})`])]; const wrappedBar = `<div class="th-wrap-bar"><div><span class="th-st-kicker">Shareable card</span><b>Theatre Wrapped</b></div><div class="th-wrap-ctl"><select class="th-sel" data-thwrap-yr aria-label="Wrapped year">${wrapOpts.map(([k, l]) => `<option value="${esc(k)}"${THEATRE.wrappedYr === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select><button class="th-btn-save" type="button" data-thwrap-go>View card</button></div></div>`; const spotSec = theatreSpotlightHtml(items), citySec = theatreCityChaptersHtml(items), spendSec = theatreSpendTrackerHtml(items), heatSec = theatreHeatmapHtml(items), monthSec = theatreMonthlyRhythmHtml(items), missSec = theatreMissedRegretHtml(items, lib); return `<div class="th-st">${kpis ? `<div class="th-st-kpis">${kpis}</div>` : ""}${wrappedBar}${insightsSec}${yrChart}${heatSec}${monthSec}${portraitShelf("On screen", "Most featured actors", actors, 10, "theatres")}${portraitShelf("On screen", "Most featured actresses", actresses, 10, "theatres")}${portraitShelf("Behind the lens", "Most featured directors", directors, 6, "theatres")}${craftRow ? `<section class="th-st-sec"><div class="th-st-sh"><div><span class="th-st-kicker">Craft</span><h2>Behind the camera</h2></div></div><div class="th-st-grid3">${craftRow}</div></section>` : ""}${habitsRow ? `<section class="th-st-sec"><div class="th-st-sh"><div><span class="th-st-kicker">Cinema habits</span><h2>Venues &amp; company</h2></div></div><div class="th-st-grid2">${habitsRow}</div></section>` : ""}${citySec}${spendSec}${spotSec}${missSec}<section class="th-st-sec"><div class="th-st-sh"><div><span class="th-st-kicker">Taste &amp; milestones</span><h2>Ratings, genres &amp; highlights</h2></div></div><div class="th-st-grid2">${tasteLeft}${tasteRight}</div></section></div>`;
 }
 function theatreArchiveHtml(lib, isMobile) {
   const L = theatreList(lib);
