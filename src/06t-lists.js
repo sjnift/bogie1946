@@ -303,7 +303,7 @@ function parseTheatreItems(L, lib) {
       venues = ovVs;
       city = ov.city != null && ov.city !== "" ? normCity(ov.city) : (extractCity(venue) || "");
       people = splitPeopleList(ov.people);
-      showtime = normShowtime(ov.showtime);
+      showtime = normShowtime(ov.showtime) || showtime;
       price = ov.price;
       doubleBill = !!ov.doubleBill;
       imax = !!ov.imax;
@@ -332,8 +332,10 @@ function parseTheatreItems(L, lib) {
     const cities = [...new Set([rec.city ? normCity(rec.city) : "", ...venues.map(extractCity)].filter(Boolean))];
     const city = cities[0] || "";
     const people = splitPeopleList(rec.people);
+const bkAdd = matchTheatreBooking(rec.title, rec.year);
+const addShowtime = normShowtime(rec.showtime) || (bkAdd && bkAdd.s) || "";
     const hasPrice = !!rec.price || /rupees|ticket\s*price|₹/i.test(rec.note || "");
-    out.push({ editKey: rec.id, editId: rec.id, edited: true, added: true, f: matched, title: rec.title, releaseYear: rec.year, pos: nextPos, note: rec.note || "", dDate: "", dateLabel, year, venue, venues, city, cities, people, showtime: normShowtime(rec.showtime), price: rec.price || "", doubleBill: !!rec.doubleBill, imax: !!rec.imax, rerelease: !!rec.rerelease, origHindi: isHindiOriginal(matched), hindiDub: !isHindiOriginal(matched) && !!rec.hindiDub, rewatch: !!rec.rewatch || (+rec.watchCount > 1), watchCount: (!!rec.rewatch || (+rec.watchCount > 1)) ? Math.max(2, parseInt(rec.watchCount, 10) || 2) : 1, hasPrice });
+    out.push({ editKey: rec.id, editId: rec.id, edited: true, added: true, f: matched, title: rec.title, releaseYear: rec.year, pos: nextPos, note: rec.note || "", dDate: "", dateLabel, year, venue, venues, city, cities, people, showtime: addShowtime, price: rec.price || "", doubleBill: !!rec.doubleBill, imax: !!rec.imax, rerelease: !!rec.rerelease, origHindi: isHindiOriginal(matched), hindiDub: !isHindiOriginal(matched) && !!rec.hindiDub, rewatch: !!rec.rewatch || (+rec.watchCount > 1), watchCount: (!!rec.rewatch || (+rec.watchCount > 1)) ? Math.max(2, parseInt(rec.watchCount, 10) || 2) : 1, hasPrice });
   }
   return out;
 }
