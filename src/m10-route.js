@@ -22,7 +22,7 @@ const hashParts = () => {
 const filmHash = (key) => `${routeBase().replace(/\/$/, "")}/film/${encodeURIComponent(key)}`;
 function routeFromHash() {
   const [a, b] = hashParts().base.split("/");
-  if (!a) return;
+  if (!a) return; if (a === "log-theatre") { Object.assign(state, { view: "insights", stack: [], scope: "all", insTab: "theatres" }); if (typeof THEATRE !== "undefined") { THEATRE.tab = "archive"; THEATRE.open = null; THEATRE.edit = "__new__"; THEATRE.editDesc = false; THEATRE.selectMode = false; THEATRE.selected.clear(); } return; }
   if (TOP_VIEWS.includes(a)) {
     Object.assign(state, { view: a, stack: [] });
     if (STATS_VIEWS.includes(a)) state.statsView = a;
