@@ -31,9 +31,9 @@ function listsLine(lists) {
 const THEATRE = { tab: "archive", q: "", year: "", venue: "", person: "", showtime: "", tag: "all", sort: "recent", open: null, edit: null, editDesc: false, selectMode: false, selected: new Set(), bulkMsg: "" };
 const THEATRE_BOOKINGS = [
   { t: "dunepartthree", name: "Dune: Part Three", y: 2026, d: "24 Dec 2026", v: "PVR Priya, Delhi", p: "₹530 (paid ₹128.65)", imax: 1, db: 1, s: "Evening" },
-  { t: "king", name: "King", y: 2026, d: "24 Dec 2026", v: "Miraj Maximum, Gurgaon", p: "₹500 (paid ₹94.40)", db: 1, s: "Afternoon" },
-  { t: "ramayana", name: "Ramayana", y: 2026, d: "24 Nov 2026", v: "PVR MGF, Gurgaon", p: "₹396 for 4 (paid ₹485.68)", s: "Afternoon" },
-  { alias: 1, t: "ramayanariseofalegend", y: 2026, d: "24 Nov 2026", v: "PVR MGF, Gurgaon", p: "₹396 for 4 (paid ₹485.68)", s: "Afternoon" },
+  { t: "king", name: "King", y: 2026, d: "24 Dec 2026", v: "Miraj Maximum, Gurgaon", p: "₹500 (paid ₹94.40)", db: 1, s: "Afternoon", tmdb: 1145110, poster: "/mCeqj456ZX9ylpdgOfUAdffF8xM.jpg" },
+  { t: "ramayana", name: "Ramayana", y: 2026, d: "24 Nov 2026", v: "PVR MGF, Gurgaon", p: "₹396 for 4 (paid ₹485.68)", s: "Afternoon", tmdb: 656908, poster: "/vBQ7wks68OhJKlb3RnXSl2yXBXK.jpg" },
+  { alias: 1, t: "ramayanariseofalegend", y: 2026, d: "24 Nov 2026", v: "PVR MGF, Gurgaon", p: "₹396 for 4 (paid ₹485.68)", s: "Afternoon", tmdb: 656908, poster: "/vBQ7wks68OhJKlb3RnXSl2yXBXK.jpg" },
   { t: "martysupreme", name: "Marty Supreme", y: 2025, d: "27 Jan 2026", v: "PVR Select Citywalk, Delhi", p: "₹447 for 3 (paid ₹400.88)", s: "Evening" },
   { t: "avatarfireandash", name: "Avatar: Fire and Ash", y: 2025, d: "31 Dec 2025", v: "PVR Priya, Delhi", p: "₹470 (paid ₹87.32)", imax: 1, s: "Evening" },
   { t: "dhurandhar", name: "Dhurandhar", y: 2025, d: "9 Dec 2025", v: "Delite Cinema, Delhi", p: "₹315 for 3 (paid ₹318.85)", s: "Afternoon" },
@@ -462,8 +462,44 @@ function theatreBulkBarHtml(shownList, allItems) {
   const showOpts = `<option value="">Keep existing</option>${TH_SHOWTIMES.map((st) => `<option value="${st}">${st}</option>`).join("")}`;
   return `<form class="th-bulk" data-thbulkform><div class="th-bulk-top"><div class="th-bulk-info"><span class="th-bulk-cnt" id="th-bulk-cnt"><b>${selN}</b> selected</span>${THEATRE.bulkMsg ? `<span class="th-bulk-msg">${esc(THEATRE.bulkMsg)}</span>` : `<span class="th-bulk-hint">Click posters below, then fill only the fields you want to update</span>`}</div><div class="th-bulk-btns"><button class="th-btn-ghost th-sm" type="button" data-thselect-all>Select all shown (${shownList.length})</button><button class="th-btn-ghost th-sm" type="button" data-thselect-clear>Clear</button><button class="th-btn-ghost th-sm" type="button" data-thselect-toggle>Done</button></div></div><div class="th-bulk-grid"><label class="th-field th-bulk-ppl"><span>Cinema / Venue</span><div class="th-bulk-pwrap"><input name="venue" type="text" list="th-bdl-venues" autocomplete="off" placeholder="Leave blank to keep"><select name="venueMode" aria-label="Cinema update mode"><option value="replace">Replace</option><option value="add">Add</option></select></div></label><label class="th-field"><span>City</span><input name="city" type="text" list="th-bdl-cities" autocomplete="off" placeholder="e.g. Delhi, Gurgaon, Patna"></label><label class="th-field"><span>Showtime</span><select name="showtime">${showOpts}</select></label><label class="th-field"><span>Watch year / date</span><input name="date" type="text" list="th-bdl-years" autocomplete="off" placeholder="Leave blank to keep"></label><label class="th-field th-bulk-ppl"><span>Companions</span><div class="th-bulk-pwrap"><input name="people" type="text" list="th-bdl-people" autocomplete="off" placeholder="e.g. Solo or Mayur, Akshay"><select name="peopleMode" aria-label="Companion update mode"><option value="add">Add</option><option value="replace">Replace</option></select></div></label></div>${pChips}<div class="th-bulk-foot"><div class="th-checks"><label><input name="imax" type="checkbox"> IMAX</label><label><input name="doubleBill" type="checkbox"> Double bill</label><label><input name="rerelease" type="checkbox"> Re-release</label><label><input name="rewatch" type="checkbox"> Watched more than once</label><label><input name="hindiDub" type="checkbox"> Watched in Hindi dubbed</label></div><button class="th-btn-save" type="submit" id="th-bulk-apply"${selN ? "" : " disabled"}>Apply to ${selN} ${selN === 1 ? "film" : "films"}</button></div>${dlist("th-bdl-venues", venues)}${dlist("th-bdl-cities", cities)}${dlist("th-bdl-years", years)}${dlist("th-bdl-people", people)}</form>`;
 }
+const THEATRE_TMDB_TRIED = new Set();
+let THEATRE_TMDB_BUSY = false;
+async function theatreFetchMissingTmdb(items) {
+  if (THEATRE_TMDB_BUSY || (typeof IN_VIEWER !== "undefined" && IN_VIEWER)) return;
+  if (typeof tmdbKey !== "function" || typeof LMETA !== "function" || typeof listLight !== "function") return;
+  const todo = (items || []).filter((it) => it && it.f && it.f.listed && !metaOf(it.f) && !THEATRE_TMDB_TRIED.has(it.f.key));
+  if (!todo.length) return;
+  THEATRE_TMDB_BUSY = true;
+  try {
+    if (typeof sharedKeyReady !== "undefined" && sharedKeyReady && typeof sharedKeyReady.then === "function") await sharedKeyReady;
+    const key = tmdbKey();
+    if (!key) return;
+    let changed = false;
+    for (const it of todo) {
+      if (metaOf(it.f) || THEATRE_TMDB_TRIED.has(it.f.key)) continue;
+      THEATRE_TMDB_TRIED.add(it.f.key);
+      const bk = matchTheatreBooking(it.title, it.releaseYear);
+      let res = null;
+      try {
+        res = bk && bk.tmdb && typeof tmdbDetails === "function"
+          ? await tmdbDetails(bk.tmdb, key, undefined, { noPhotos: true })
+          : (typeof tmdbFilm === "function" ? await tmdbFilm(it.f, key, undefined, undefined, { noPhotos: true }) : null);
+      } catch (e) { if ((e && e.code === "auth") || e instanceof TypeError) break; }
+      if (res) {
+        LMETA()[it.f.key] = listLight(res);
+        if (!res.miss) changed = true;
+      }
+    }
+    if (changed) {
+      store.set(KEYS.lmeta, LMETA());
+      if (typeof DATA_REV !== "undefined") DATA_REV++;
+      theatreRedraw();
+    }
+  } finally { THEATRE_TMDB_BUSY = false; }
+}
 function theatrePosterImg(f, title, year) {
-  const m = metaOf(f), p = (typeof showImages === "undefined" || showImages) && m && m.poster;
+  const m = metaOf(f), bk = (!m || !m.poster) ? matchTheatreBooking(title, year) : null;
+  const p = (typeof showImages === "undefined" || showImages) && ((m && m.poster) || (bk && bk.poster));
   if (p) return `<img src="${imgBase("w342")}${esc(p)}" alt="${esc(title)}" loading="lazy">`;
   return `<span class="th-pblank"><b>${esc(title)}</b>${year ? `<small>${year}</small>` : ""}</span>`;
 }
@@ -692,6 +728,7 @@ function theatreArchiveHtml(lib, isMobile) {
   if (!L) return `<div class="empty">Import a Letterboxd list named "Films Watched in Theatres" to build your personal cinema archive.</div>`;
   const editable = typeof canLog === "function" && canLog();
   const items = parseTheatreItems(L, lib);
+  theatreFetchMissingTmdb(items);
   const edits = theatreEdits();
   const descText = edits.desc ? edits.desc.text : (L.desc || "");
   const years = items.map((i) => i.year).filter(Boolean).sort((a, b) => a - b);
