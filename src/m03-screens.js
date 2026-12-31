@@ -31,7 +31,7 @@ const ICON = {
   upload: svg(`<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3"/>`, 1.9),
   share: svg(`<path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/>`, 1.9),
   plus: svg(`<path d="M12 5v14M5 12h14"/>`, 2.2),
-  filter: svg(`<path d="M4 5h16l-6.2 7.4V18l-3.6 1.8v-7.4z"/>`, 1.9),
+  filter: svg(`<path d="M4 5h16l-6.2 7.4V18l-3.6 1.8v-7.4z"/>`, 1.9), ticket: svg(`<path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3z"/><path d="M13 7v10"/>`, 1.9),
 };
 
 // (your own diary's films only ever take their own details: the example's few hand-written credits used to stand in
@@ -207,8 +207,8 @@ function renderTop(d, welcome) {
   $("#nav-title").textContent = welcome ? "Credits Roll" : d ? d.title : state.view === "profile" ? who : TITLES[state.view];
   // Profile, Diary and Stats can be filtered: the button lights up while a filter is on
   const filt = !welcome && !d && FILTER_VIEWS.has(state.view) ? `<button class="nav-btn filt${filterOn() ? " on" : ""}" type="button" ${dl(D.filters())}>${ICON.filter}<span class="sr-only">${filterOn() ? `Filter: ${esc(filterText())}` : "Filter"}</span></button>` : "";
-  const log = !welcome && !d && canLog() ? `<button class="nav-btn log" type="button" data-act="log">${ICON.plus}<span class="sr-only">Log a film</span></button>` : "";
-  $("#nav-right").innerHTML = log + filt + (welcome || (!d && state.view === "profile") ? `<button class="nav-btn" type="button" data-act="settings">${ICON.gear}<span class="sr-only">Import &amp; settings</span></button>` : "");
+  const thLog = !welcome && !d && typeof theatreEditable === "function" && theatreEditable() && typeof theatreList === "function" && theatreList(state.lib) ? `<button class="nav-btn" type="button" data-act="thlog" title="Quick log theatre screening">${ICON.ticket}<span class="sr-only">Log theatre screening</span></button>` : ""; const log = !welcome && !d && canLog() ? `<button class="nav-btn log" type="button" data-act="log">${ICON.plus}<span class="sr-only">Log a film</span></button>` : "";
+  $("#nav-right").innerHTML = thLog + log + filt + (welcome || (!d && state.view === "profile") ? `<button class="nav-btn" type="button" data-act="settings">${ICON.gear}<span class="sr-only">Import &amp; settings</span></button>` : "");
 }
 // Nothing imported (or this browser lost hold of it): how to bring your diary in.
 function welcomeScreen() {
