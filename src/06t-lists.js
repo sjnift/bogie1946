@@ -28,7 +28,7 @@ function listsLine(lists) {
   return `${plural(lists.length, "list")} holding ${plural(all.size, "film")}: you've seen ${fmtN(seen)} of them (${Math.round(seen / Math.max(1, all.size) * 100)}%).`;
 }
 /* ---------- Personal Theatre Archive (editorial poster wall + minimal toolbar + detail popup, editable when unlocked) ---------- */
-const THEATRE = { q: "", venue: "", person: "", tag: "all", sort: "recent", open: null, edit: null, editDesc: false };
+const THEATRE = { tab: "archive", q: "", venue: "", person: "", tag: "all", sort: "recent", open: null, edit: null, editDesc: false };
 const THEATRE_BOOKINGS = [
   { t: "dunepartthree", y: 2026, d: "24 Dec 2026", v: "PVR Priya IMAX, Delhi", p: "₹530 (paid ₹128.65)", imax: 1, db: 1 },
   { t: "king", y: 2026, d: "24 Dec 2026", v: "Miraj Maximum, Gurgaon", p: "₹500 (paid ₹94.40)", db: 1 },
@@ -269,6 +269,156 @@ function theatreCardsHtml(list, total, isMobile, allItems) {
   }).join("");
   return count + `<div class="th-wall">${cards}</div>` + modal;
 }
+function theatrePaidAmt(price, note) {
+  const s = `${price || ""} ${note || ""}`;
+  const mPaid = s.match(/paid\s*₹\s*([\d,]+(?:\.\d+)?)/i);
+  if (mPaid) return parseFloat(mPaid[1].replace(/,/g, "")) || 0;
+  const mRs = s.match(/₹\s*([\d,]+(?:\.\d+)?)/) || s.match(/\b(\d[\d,]*)\s*rupees\b/i) || s.match(/ticket\s*price\s*of\s*(\d[\d,]*)/i);
+  return mRs ? parseFloat(mRs[1].replace(/,/g, "")) || 0 : 0;
+}
+function theatreFmtMin(m) {
+  if (!m) return "";
+  const h = Math.floor(m / 60), r = Math.round(m % 60);
+  return h ? `${h}h ${r}m` : `${r}m`;
+}
+function theatreStatsHtml(items, lib) {
+  const films = items.map((i) => i.f);
+  const ratedItems = items.filter((i) => i.f && i.f.rating);
+  const avgAll = ratedItems.length ? avg(ratedItems.map((i) => i.f.rating)) : null;
+  const likedItems = items.filter((i) => i.f && i.f.liked);
+  const fiveItems = ratedItems.filter((i) => i.f.rating === 5);
+  const imaxItems = items.filter((i) => i.imax);
+  const doubleItems = items.filter((i) => i.doubleBill);
+  const reItems = items.filter((i) => i.rerelease);
+  const byYr = new Map();
+  for (const it of items) {
+    if (!it.year) continue;
+    let g = byYr.get(it.year);
+    if (!g) { g = { year: it.year, items: [], films: [], ratings: [] }; byYr.set(it.year, g); }
+    g.items.push(it); g.films.push(it.f);
+    if (it.f && it.f.rating) g.ratings.push(it.f.rating);
+  }
+  const yrList = [...byYr.values()].sort((a, b) => a.year - b.year);
+  for (const y of yrList) { y.count = y.items.length; y.avg = y.ratings.length ? avg(y.ratings) : null; }
+  const busiest = yrList.slice().sort((a, b) => b.count - a.count || b.year - a.year)[0] || null;
+  let bestYearMin = 3;
+  let ratedYrs = yrList.filter((y) => y.ratings.length >= bestYearMin);
+  if (!ratedYrs.length) { bestYearMin = 2; ratedYrs = yrList.filter((y) => y.ratings.length >= 2); }
+  if (!ratedYrs.length) { bestYearMin = 1; ratedYrs = yrList.filter((y) => y.ratings.length >= 1); }
+  const bestYear = ratedYrs.slice().sort((a, b) => b.avg - a.avg || b.ratings.length - a.ratings.length || b.year - a.year)[0] || null;
+  const castBySex = (want) => {
+    const map = new Map();
+    for (const f of films) {
+      const m = metaOf(f);
+      if (!m || !Array.isArray(m.c)) continue;
+      const names = roleNames(m, "c"), keys = roleKeys(m, "c"), sex = roleGender(m, "c");
+      for (let i = 0; i < names.length; i++) {
+        const k = keys[i];
+        if (sex.get(k) !== want) continue;
+        let p = map.get(k);
+        if (!p) { p = { key: k, name: names[i], films: [], ratings: [] }; map.set(k, p); }
+        p.films.push(f);
+        if (f.rating) p.ratings.push(f.rating);
+      }
+    }
+    return [...map.values()].map((p) => ({ ...p, count: p.films.length, avg: avg(p.ratings) }))
+      .sort((a, b) => b.count - a.count || (b.avg || 0) - (a.avg || 0) || byName(a.name, b.name));
+  };
+  const actors = castBySex(2), actresses = castBySex(1);
+  const directors = rankPeople(films, metaOf, "d", 2).most;
+  const composers = rankPeople(films, metaOf, "m", 2).most;
+  const writers = rankPeople(films, metaOf, "w", 2).most;
+  const dop = rankPeople(films, metaOf, "p", 2).most;
+  const genres = rankCategory(films, metaOf, "g").most;
+  const langs = rankCategory(films, metaOf, "l").most;
+  const countries = rankCategory(films, metaOf, "k").most;
+  const vMap = new Map(), pMap = new Map();
+  let totalMins = 0, timedCount = 0, longest = null, shortest = null, oldest = null, newest = null;
+  let spendTotal = 0, spendCount = 0;
+  const spendFilms = [];
+  for (const it of items) {
+    const f = it.f, m = metaOf(f);
+    if (it.venue) {
+      let v = vMap.get(it.venue);
+      if (!v) { v = { name: it.venue, films: [], ratings: [] }; vMap.set(it.venue, v); }
+      v.films.push(f); if (f.rating) v.ratings.push(f.rating);
+    }
+    for (const person of it.people) {
+      let p = pMap.get(person);
+      if (!p) { p = { name: person, films: [], ratings: [] }; pMap.set(person, p); }
+      p.films.push(f); if (f.rating) p.ratings.push(f.rating);
+    }
+    if (m && m.r) {
+      totalMins += m.r; timedCount++;
+      if (!longest || m.r > longest.r) longest = { it, r: m.r };
+      if (!shortest || m.r < shortest.r) shortest = { it, r: m.r };
+    }
+    if (it.releaseYear) {
+      if (!oldest || it.releaseYear < oldest.releaseYear) oldest = it;
+      if (!newest || it.releaseYear > newest.releaseYear) newest = it;
+    }
+    const amt = theatrePaidAmt(it.price, it.note);
+    if (amt > 0) { spendTotal += amt; spendCount++; spendFilms.push(f); }
+  }
+  const venues = [...vMap.values()].map((v) => ({ ...v, count: v.films.length, avg: avg(v.ratings) })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const companions = [...pMap.values()].map((p) => ({ ...p, count: p.films.length, avg: avg(p.ratings) })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const kpi = (label, big, sub, drill) => drill
+    ? `<button class="th-st-kpi" type="button" ${dl(drill)}><span class="th-st-klbl">${esc(label)}</span><strong class="th-st-kbig">${esc(big)}</strong><span class="th-st-ksub">${esc(sub)}</span></button>`
+    : `<div class="th-st-kpi"><span class="th-st-klbl">${esc(label)}</span><strong class="th-st-kbig">${esc(big)}</strong><span class="th-st-ksub">${esc(sub)}</span></div>`;
+  const kpis = [
+    busiest ? kpi("Busiest year", String(busiest.year), `${plural(busiest.count, "screening")}${busiest.avg ? ` · ★ ${busiest.avg.toFixed(2)}` : ""}`, D.films(`Theatre films in ${busiest.year}`, plural(busiest.count, "screening"), busiest.films, { sort: "given" })) : "",
+    bestYear ? kpi("Highest rated year", String(bestYear.year), `★ ${bestYear.avg.toFixed(2)} avg · ${plural(bestYear.ratings.length, "rated film")}`, D.films(`Highest rated theatre year: ${bestYear.year}`, `★ ${bestYear.avg.toFixed(2)} across ${plural(bestYear.ratings.length, "rated film")}`, bestYear.films, { sort: "given" })) : "",
+    avgAll ? kpi("Average rating", `★ ${avgAll.toFixed(2)}`, `${fmtN(ratedItems.length)} rated · ${fmtN(likedItems.length)} liked`, D.films("Rated theatre films", `★ ${avgAll.toFixed(2)} average · ${plural(ratedItems.length, "film")}`, ratedItems.map((i) => i.f), { sort: "rating" })) : "",
+    timedCount ? kpi("Total screen time", `${fmtN(Math.round(totalMins / 60))} hrs`, `${(totalMins / 1440).toFixed(1)} days · ${Math.round(totalMins / timedCount)}m avg`) : "",
+    venues.length ? kpi("Top cinema", venues[0].name.split(",")[0], `${plural(venues[0].count, "screening")} of ${fmtN(items.length)}`, D.films(venues[0].name, plural(venues[0].count, "screening"), venues[0].films, { sort: "given" })) : "",
+    spendCount ? kpi("Tracked spend", `₹${fmtN(Math.round(spendTotal))}`, `${plural(spendCount, "booking")} · ₹${fmtN(Math.round(spendTotal / spendCount))} avg`, D.films("Priced cinema bookings", `₹${fmtN(Math.round(spendTotal))} across ${plural(spendCount, "booking")}`, spendFilms, { sort: "given" })) : (directors.length ? kpi("Top director", directors[0].name, `${plural(directors[0].count, "theatre film")}`, D.films(`${directors[0].name} in theatres`, plural(directors[0].count, "film"), directors[0].films, { sort: "given" })) : ""),
+  ].filter(Boolean).join("");
+  const maxYr = Math.max(1, ...yrList.map((y) => y.count));
+  const yrChart = yrList.length ? `<section class="th-st-card th-st-wide"><div class="th-st-h"><h3>Screenings by watch year</h3><span>${yrList[0].year}–${yrList[yrList.length - 1].year} · click any year</span></div><div class="th-st-yrs">${yrList.map((y) => {
+    const isBusy = busiest && y.year === busiest.year, isBest = bestYear && y.year === bestYear.year;
+    const pct = Math.max(4, Math.round((y.count / maxYr) * 100));
+    const sub = `${plural(y.count, "screening")}${y.avg ? ` · ★ ${y.avg.toFixed(2)} avg` : ""}`;
+    return `<button class="th-st-yr${isBusy ? " is-busy" : ""}${isBest ? " is-best" : ""}" type="button" ${dl(D.films(`Theatre films in ${y.year}`, sub, y.films, { sort: "given" }))}><span class="th-st-yrlbl">${y.year}</span><span class="th-st-yrtrack"><i style="width:${pct}%"></i></span><span class="th-st-yrval"><b>${y.count}</b>${y.avg ? `<small>★ ${y.avg.toFixed(2)}</small>` : `<small>—</small>`}</span></button>`;
+  }).join("")}</div></section>` : "";
+  const rankCard = (title, list, limit, subPrefix) => {
+    const top = list.slice(0, limit);
+    if (!top.length) return "";
+    const maxC = Math.max(1, top[0].count);
+    return `<section class="th-st-card"><div class="th-st-h"><h3>${esc(title)}</h3><span>${fmtN(list.length)} total</span></div><div class="th-st-list">${top.map((p, idx) => {
+      const pct = Math.max(8, Math.round((p.count / maxC) * 100));
+      const dSub = `${plural(p.count, "theatre film")}${p.avg ? ` · ★ ${p.avg.toFixed(2)} avg` : ""}`;
+      return `<button class="th-st-row" type="button" ${dl(D.films(`${p.name}${subPrefix ? ` (${subPrefix})` : ""}`, dSub, p.films, { sort: "given" }))}><span class="th-st-rk">${idx + 1}</span><span class="th-st-rmain"><span class="th-st-rname">${esc(p.name)}</span><span class="th-st-rbar"><i style="width:${pct}%"></i></span></span><span class="th-st-rnum"><b>${p.count}</b>${p.avg ? `<small>★ ${p.avg.toFixed(1)}</small>` : ""}</span></button>`;
+    }).join("")}</div></section>`;
+  };
+  const rBuckets = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((r) => {
+    const fs = ratedItems.filter((i) => i.f.rating === r).map((i) => i.f);
+    return { r, count: fs.length, films: fs };
+  });
+  const maxR = Math.max(1, ...rBuckets.map((b) => b.count));
+  const ratingHist = ratedItems.length ? `<div class="th-st-hist">${rBuckets.map((b) => {
+    const h = b.count ? Math.max(10, Math.round((b.count / maxR) * 100)) : 2;
+    const lbl = Number.isInteger(b.r) ? String(b.r) : b.r.toFixed(1);
+    return b.count
+      ? `<button class="th-st-hcol" type="button" title="★ ${lbl}: ${plural(b.count, "film")}" ${dl(D.films(`★ ${lbl} theatre films`, plural(b.count, "film"), b.films, { sort: "given" }))}><span class="th-st-hbar"><i style="height:${h}%"></i></span><small>${lbl}</small></button>`
+      : `<div class="th-st-hcol is-zero"><span class="th-st-hbar"><i style="height:2%"></i></span><small>${lbl}</small></div>`;
+  }).join("")}</div>` : "";
+  const milestones = [
+    fiveItems.length ? ["5-star watches", `${fiveItems.length}`, D.films("5-star theatre films", plural(fiveItems.length, "film"), fiveItems.map((i) => i.f), { sort: "given" })] : null,
+    imaxItems.length ? ["IMAX screenings", `${imaxItems.length}`, D.films("IMAX screenings", plural(imaxItems.length, "screening"), imaxItems.map((i) => i.f), { sort: "given" })] : null,
+    doubleItems.length ? ["Double bills", `${doubleItems.length}`, D.films("Double-bill screenings", plural(doubleItems.length, "screening"), doubleItems.map((i) => i.f), { sort: "given" })] : null,
+    reItems.length ? ["Re-releases", `${reItems.length}`, D.films("Re-releases in theatres", plural(reItems.length, "screening"), reItems.map((i) => i.f), { sort: "given" })] : null,
+    longest ? ["Longest film", `${longest.it.title} (${theatreFmtMin(longest.r)})`, D.film(longest.it.f)] : null,
+    shortest ? ["Shortest film", `${shortest.it.title} (${theatreFmtMin(shortest.r)})`, D.film(shortest.it.f)] : null,
+    oldest ? ["Oldest release", `${oldest.title} (${oldest.releaseYear})`, D.film(oldest.f)] : null,
+  ].filter(Boolean);
+  const tasteCard = `<section class="th-st-card"><div class="th-st-h"><h3>Ratings &amp; highlights</h3><span>${fmtN(ratedItems.length)} rated</span></div>${ratingHist}${milestones.length ? `<div class="th-st-ext">${milestones.map(([k, v, dr]) => `<button class="th-st-erow" type="button" ${dl(dr)}><span>${esc(k)}</span><b>${esc(v)}</b></button>`).join("")}</div>` : ""}</section>`;
+  const langCountry = `<section class="th-st-card"><div class="th-st-h"><h3>Languages &amp; countries</h3><span>${fmtN(langs.length)} langs · ${fmtN(countries.length)} countries</span></div><div class="th-st-pills">${langs.slice(0, 8).map((l) => `<button class="th-st-pill" type="button" ${dl(D.films(`${l.name} theatre films`, plural(l.count, "film"), l.films, { sort: "given" }))}>${esc(l.name)} <b>${l.count}</b></button>`).join("")}</div>${countries.length ? `<div class="th-st-subh">Countries</div><div class="th-st-pills">${countries.slice(0, 8).map((c) => `<button class="th-st-pill is-soft" type="button" ${dl(D.films(`${c.name} theatre films`, plural(c.count, "film"), c.films, { sort: "given" }))}>${esc(c.name)} <b>${c.count}</b></button>`).join("")}</div>` : ""}</section>`;
+  const peopleRow = [rankCard("Most featured actors", actors, 8, "theatres"), rankCard("Most featured actresses", actresses, 8, "theatres"), rankCard("Most featured directors", directors, 8, "theatres")].filter(Boolean).join("");
+  const craftRow = [rankCard("Top composers", composers, 5, "theatres"), rankCard("Top writers", writers, 5, "theatres"), rankCard("Top cinematographers", dop, 5, "theatres")].filter(Boolean).join("");
+  const habitsRow = [rankCard("Most visited cinemas", venues, 8, ""), rankCard("Cinema companions", companions, 8, "watched with")].filter(Boolean).join("");
+  const tasteRow = [rankCard("Top genres", genres, 8, "theatres"), langCountry, tasteCard].filter(Boolean).join("");
+  return `<div class="th-st">${kpis ? `<div class="th-st-kpis">${kpis}</div>` : ""}${yrChart}${peopleRow ? `<div class="th-st-grid3">${peopleRow}</div>` : ""}${craftRow ? `<div class="th-st-grid3">${craftRow}</div>` : ""}${habitsRow ? `<div class="th-st-grid2">${habitsRow}</div>` : ""}${tasteRow ? `<div class="th-st-grid3">${tasteRow}</div>` : ""}</div>`;
+}
 function theatreArchiveHtml(lib, isMobile) {
   const L = theatreList(lib);
   if (!L) return `<div class="empty">Import a Letterboxd list named "Films Watched in Theatres" to build your personal cinema archive.</div>`;
@@ -295,12 +445,17 @@ function theatreArchiveHtml(lib, isMobile) {
     doubles ? `<b>${fmtN(doubles)}</b> double-bill` : "",
     withPrice ? `<b>${fmtN(withPrice)}</b> priced` : "",
   ].filter(Boolean);
-  const ledger = `<div class="th-ledger"><div class="th-ledger-items">${ledgerParts.map((p) => `<span>${p}</span>`).join('<i aria-hidden="true">·</i>')}</div>${editable ? `<button class="th-btn-save" type="button" data-thadd>+ Add</button>` : ""}</div>`;
+  const tabs = `<div class="th-tabs" role="tablist" aria-label="Theatre archive view">${[["archive", "Archive"], ["stats", "Stats"]].map(([k, l]) => `<button class="th-tab${THEATRE.tab === k ? " is-on" : ""}" type="button" role="tab" aria-selected="${THEATRE.tab === k}" data-thtab="${k}">${l}</button>`).join("")}</div>`;
+  const ledger = `<div class="th-ledger"><div class="th-ledger-left">${tabs}<div class="th-ledger-items">${ledgerParts.map((p) => `<span>${p}</span>`).join('<i aria-hidden="true">·</i>')}</div></div>${editable ? `<button class="th-btn-save" type="button" data-thadd>+ Add</button>` : ""}</div>`;
   const tags = [["all", "All screenings"], ["imax", "IMAX"], ["double", "Double bills"], ["price", "With ticket price"], ["rerelease", "Re-releases"], ["notes", "With notes"]];
   const sorts = [["recent", "Latest first"], ["oldest", "Earliest first"], ["rating", "Highest rated"]];
   const sel = (attr, label, val, opts) => `<select class="th-sel" ${attr} aria-label="${esc(label)}">${opts.map(([k, l]) => `<option value="${esc(k)}"${val === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   const toolbar = `<div class="th-toolbar"><input class="th-search" id="theatre-q" type="search" value="${esc(THEATRE.q)}" placeholder="Search films, cinemas, or notes…" aria-label="Search theatre archive"><div class="th-selects">${venues.length ? sel("data-thsel-venue", "Filter by cinema", THEATRE.venue, [["", "All cinemas"], ...venues.map(([v, n]) => [v, `${v} (${n})`])]) : ""}${people.length ? sel("data-thsel-person", "Filter by companion", THEATRE.person, [["", "Anyone"], ...people.map(([p, n]) => [p, `With ${p} (${n})`])]) : ""}${sel("data-thsel-tag", "Filter by tag", THEATRE.tag, tags)}${sel("data-thsel-sort", "Sort screenings", THEATRE.sort, sorts)}</div></div>`;
   const desc = editable && THEATRE.editDesc ? `<form class="th-form th-footform" data-thdescform><div class="th-fhead"><b>Special &amp; film-society screenings</b></div><label class="th-field"><textarea name="text" rows="4" placeholder="Film society screenings, festivals, 35mm notes…">${esc(descText)}</textarea></label><div class="th-factions"><button class="th-btn-save" type="submit">Save</button><button class="th-btn-ghost" type="button" data-thdesccancel>Cancel</button>${edits.desc ? `<button class="th-btn-ghost" type="button" data-thdescreset>Reset to import</button>` : ""}</div></form>` : (descText || editable) ? `<div class="th-special"><div class="th-special-h"><span class="th-lbl">Special &amp; film-society screenings</span>${editable ? `<button class="th-btn-ghost th-sm" type="button" data-theditdesc>Edit</button>` : ""}</div>${descText ? `<p>${esc(descText)}</p>` : `<p class="muted">Add notes for film society screenings, festivals, or 35mm shows.</p>`}</div>` : "";
+  if (THEATRE.tab === "stats") {
+    const modal = theatreModalHtml(items, editable);
+    return `<div class="th-wrap" data-thmobile="${isMobile ? "1" : "0"}">${ledger}${theatreStatsHtml(items, lib)}${modal}</div>`;
+  }
   const filtered = theatreFilterItems(items);
   return `<div class="th-wrap" data-thmobile="${isMobile ? "1" : "0"}">${ledger}${toolbar}<div id="theatre-list">${theatreCardsHtml(filtered, items.length, isMobile, items)}</div>${desc}</div>`;
 }
@@ -316,8 +471,9 @@ document.addEventListener("change", (e) => {
 });
 document.addEventListener("click", (e) => {
   if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-thclosebg")) { THEATRE.open = null; THEATRE.edit = null; theatreRedraw(); return; }
-  const t = e.target.closest && e.target.closest("[data-thopen],[data-thclose],[data-thclear],[data-thedit],[data-thadd],[data-thcancel],[data-threset],[data-thremove],[data-theditdesc],[data-thdesccancel],[data-thdescreset]");
+  const t = e.target.closest && e.target.closest("[data-thtab],[data-thopen],[data-thclose],[data-thclear],[data-thedit],[data-thadd],[data-thcancel],[data-threset],[data-thremove],[data-theditdesc],[data-thdesccancel],[data-thdescreset]");
   if (!t) return;
+  if (t.dataset.thtab != null) { THEATRE.tab = t.dataset.thtab; THEATRE.open = null; THEATRE.edit = null; theatreRedraw(); return; }
   if (t.dataset.thopen != null) { THEATRE.open = t.dataset.thopen; THEATRE.edit = null; theatreRedraw(); return; }
   if (t.hasAttribute("data-thclose")) { THEATRE.open = null; THEATRE.edit = null; if (!t.hasAttribute("data-drill")) theatreRedraw(); return; }
   if (t.hasAttribute("data-thclear")) { THEATRE.q = ""; THEATRE.venue = ""; THEATRE.person = ""; THEATRE.tag = "all"; theatreRedraw(); return; }
