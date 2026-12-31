@@ -28,7 +28,7 @@ function listsLine(lists) {
   return `${plural(lists.length, "list")} holding ${plural(all.size, "film")}: you've seen ${fmtN(seen)} of them (${Math.round(seen / Math.max(1, all.size) * 100)}%).`;
 }
 /* ---------- Personal Theatre Archive (editorial poster wall + minimal toolbar + detail popup, editable when unlocked) ---------- */
-const THEATRE = { tab: "archive", q: "", year: "", venue: "", person: "", showtime: "", tag: "all", sort: "recent", open: null, edit: null, editDesc: false, selectMode: false, selected: new Set(), bulkMsg: "", showMissing: true, groupByYear: false, buddy: null, venueModal: null, wrappedYr: "all", monthMode: "trips" };
+const THEATRE = { tab: "archive", q: "", year: "", venue: "", person: "", showtime: "", tag: "all", sort: "recent", open: null, edit: null, editDesc: false, selectMode: false, selected: new Set(), bulkMsg: "", showMissing: true, groupByYear: false, buddy: null, venueModal: null, wrappedYr: "all", monthMode: "trips", spinKey: null, mapCity: "", bracket: null, brSize: 8, colScope: "all", colRatio: "phone", colFooter: true, webMode: "all", webFocus: "" };
 const THEATRE_BOOKINGS = [
   { t: "dunepartthree", name: "Dune: Part Three", y: 2026, d: "24 Dec 2026", v: "PVR Priya, Delhi", p: "₹530 (paid ₹128.65)", imax: 1, db: 1, s: "Evening" },
   { t: "king", name: "King", y: 2026, d: "24 Dec 2026", v: "Miraj Maximum, Gurgaon", p: "₹500 (paid ₹94.40)", db: 1, s: "Afternoon", tmdb: 1145110, poster: "/mCeqj456ZX9ylpdgOfUAdffF8xM.jpg" },
@@ -749,8 +749,9 @@ function theatreDownloadPng(canvas, filename) {
     const url = canvas.toDataURL("image/png");
     const old = document.getElementById("th-png-preview");
     if (old) old.remove();
+    const isCol = /collage|wallpaper/i.test(filename || "");
     const isWrap = /wrapped/i.test(filename || "");
-    const title = isWrap ? "Theatre Wrapped" : "Ticket Stub";
+    const title = isCol ? "Poster Collage" : isWrap ? "Theatre Wrapped" : "Ticket Stub";
     const bg = document.createElement("div");
     bg.id = "th-png-preview";
     bg.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(8,7,12,.86);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;";
@@ -1162,6 +1163,283 @@ function theatreInsightsHtml(items, lib, ctx) { const { avgAll, ratedItems, yrLi
   const habitsRow = [rankCard("Most visited cinemas", venues, 7, "", spendFoot, "venue"), rankCard("Who you watch with", companions, 7, "watched with", soloFoot, "buddy")].filter(Boolean).join("");
   const insightsSec = theatreInsightsHtml(items, lib, { avgAll, ratedItems, yrList, genres, langs, venues, companions, actors, actresses, directors, imaxItems, soloItems, showGroups, rewatchItems, reItems, doubleItems, dubbedItems }); const wrapOpts = [["all", "All-time archive"], ...yrList.slice().reverse().filter((y) => y.count >= 2).map((y) => [String(y.year), `${y.year} (${y.count})`])]; const wrappedBar = `<div class="th-wrap-bar"><div><span class="th-st-kicker">Shareable card</span><b>Theatre Wrapped</b></div><div class="th-wrap-ctl"><select class="th-sel" data-thwrap-yr aria-label="Wrapped year">${wrapOpts.map(([k, l]) => `<option value="${esc(k)}"${THEATRE.wrappedYr === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select><button class="th-btn-save" type="button" data-thwrap-go>View card</button></div></div>`; const spotSec = theatreSpotlightHtml(items), citySec = theatreCityChaptersHtml(items), spendSec = theatreSpendTrackerHtml(items), heatSec = theatreHeatmapHtml(items), monthSec = theatreMonthlyRhythmHtml(items), missSec = theatreMissedRegretHtml(items, lib); return `<div class="th-st">${kpis ? `<div class="th-st-kpis">${kpis}</div>` : ""}${wrappedBar}${insightsSec}${yrChart}${heatSec}${monthSec}${portraitShelf("On screen", "Most featured actors", actors, 10, "theatres")}${portraitShelf("On screen", "Most featured actresses", actresses, 10, "theatres")}${portraitShelf("Behind the lens", "Most featured directors", directors, 6, "theatres")}${craftRow ? `<section class="th-st-sec"><div class="th-st-sh"><div><span class="th-st-kicker">Craft</span><h2>Behind the camera</h2></div></div><div class="th-st-grid3">${craftRow}</div></section>` : ""}${habitsRow ? `<section class="th-st-sec"><div class="th-st-sh"><div><span class="th-st-kicker">Cinema habits</span><h2>Venues &amp; company</h2></div></div><div class="th-st-grid2">${habitsRow}</div></section>` : ""}${citySec}${spendSec}${spotSec}${missSec}<section class="th-st-sec"><div class="th-st-sh"><div><span class="th-st-kicker">Taste &amp; milestones</span><h2>Ratings, genres &amp; highlights</h2></div></div><div class="th-st-grid2">${tasteLeft}${tasteRight}</div></section></div>`;
 }
+const TH_CITY_COORDS = {
+  "delhi": [28.61, 77.21], "new delhi": [28.61, 77.21], "gurgaon": [28.46, 77.03], "gurugram": [28.46, 77.03],
+  "noida": [28.54, 77.39], "greater noida": [28.47, 77.50], "faridabad": [28.41, 77.32], "ghaziabad": [28.67, 77.45],
+  "mumbai": [19.08, 72.88], "navi mumbai": [19.03, 73.03], "thane": [19.22, 72.98], "pune": [18.52, 73.86],
+  "bangalore": [12.97, 77.59], "bengaluru": [12.97, 77.59], "hyderabad": [17.39, 78.49], "secunderabad": [17.44, 78.50],
+  "chennai": [13.08, 80.27], "kolkata": [22.57, 88.36], "ahmedabad": [23.02, 72.57], "jaipur": [26.91, 75.79],
+  "chandigarh": [30.73, 76.78], "mohali": [30.70, 76.72], "panchkula": [30.69, 76.86], "lucknow": [26.85, 80.95],
+  "indore": [22.72, 75.86], "bhopal": [23.26, 77.41], "patna": [25.59, 85.14], "ranchi": [23.34, 85.31],
+  "bhubaneswar": [20.30, 85.82], "guwahati": [26.14, 91.74], "kochi": [9.93, 76.27], "cochin": [9.93, 76.27],
+  "thiruvananthapuram": [8.52, 76.94], "trivandrum": [8.52, 76.94], "coimbatore": [11.02, 76.96],
+  "surat": [21.17, 72.83], "vadodara": [22.31, 73.18], "nagpur": [21.15, 79.09], "nashik": [20.00, 73.79],
+  "dehradun": [30.32, 78.03], "shimla": [31.10, 77.17], "amritsar": [31.63, 74.87], "ludhiana": [30.90, 75.86],
+  "jalandhar": [31.33, 75.58], "agra": [27.18, 78.01], "varanasi": [25.32, 82.97], "kanpur": [26.45, 80.33],
+  "prayagraj": [25.44, 81.85], "allahabad": [25.44, 81.85], "udaipur": [24.59, 73.71], "jodhpur": [26.24, 73.02],
+  "goa": [15.49, 73.83], "panaji": [15.49, 73.83], "mysore": [12.30, 76.64], "mysuru": [12.30, 76.64],
+  "mangalore": [12.91, 74.86], "visakhapatnam": [17.69, 83.22], "vijayawada": [16.51, 80.65], "raipur": [21.25, 81.63],
+  "jammu": [32.73, 74.86], "srinagar": [34.08, 74.80], "gwalior": [26.22, 78.18], "jabalpur": [23.18, 79.99],
+  "jamshedpur": [22.80, 86.20], "dhanbad": [23.80, 86.43], "siliguri": [26.73, 88.40], "madurai": [9.93, 78.12],
+  "kota": [25.21, 75.86], "ajmer": [26.45, 74.64], "rohtak": [28.90, 76.61], "hisar": [29.15, 75.72],
+  "ambala": [30.38, 76.78], "karnal": [29.69, 76.99], "panipat": [29.39, 76.96], "sonipat": [28.99, 77.02],
+  "meerut": [28.98, 77.71], "bareilly": [28.37, 79.43], "moradabad": [28.84, 78.77], "aligarh": [27.90, 78.08],
+  "gorakhpur": [26.76, 83.37], "mathura": [27.49, 77.67], "haridwar": [29.95, 78.16], "rishikesh": [30.09, 78.27],
+  "gangtok": [27.34, 88.61], "shillong": [25.58, 91.89], "imphal": [24.82, 93.94], "aurangabad": [19.88, 75.34],
+  "kolhapur": [16.71, 74.24], "rajkot": [22.30, 70.80], "gandhinagar": [23.22, 72.64], "bhavnagar": [21.76, 72.15],
+  "pondicherry": [11.94, 79.81], "puducherry": [11.94, 79.81], "kozhikode": [11.26, 75.78], "thrissur": [10.53, 76.21]
+};
+function thParseExactMD(it) {
+  if (!it || it.dateApprox) return null;
+  const s = it.dDate || it.dateLabel || "";
+  const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return { y: +m[1], mo: +m[2] - 1, d: +m[3] };
+  m = s.match(/(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})/);
+  if (m) { const mo = MON[m[2].slice(0, 3).toLowerCase()]; if (mo != null) return { y: +m[3], mo, d: +m[1] }; }
+  return null;
+}
+function theatreOnThisDayHtml(items) {
+  const now = new Date(), tMo = now.getMonth(), tD = now.getDate(), tY = now.getFullYear();
+  const hits = [];
+  for (const it of (items || [])) {
+    const dt = thParseExactMD(it);
+    if (dt && dt.mo === tMo && dt.d === tD && dt.y < tY) hits.push({ it, ago: tY - dt.y });
+  }
+  if (!hits.length) return "";
+  hits.sort((a, b) => a.ago - b.ago);
+  const rows = hits.map(({ it, ago }) => `<button class="th-otd-item" type="button" data-thjump="${esc(it.editKey)}"><span class="th-otd-yr">${ago} ${ago === 1 ? "yr" : "yrs"} ago</span><b>${esc(it.title)}</b><small>${esc([it.venue ? it.venue.split(",")[0] : "", it.f && it.f.rating ? `★ ${it.f.rating}` : ""].filter(Boolean).join(" · "))}</small></button>`).join("");
+  return `<div class="th-otd"><span class="th-otd-k">On this day</span><div class="th-otd-list">${rows}</div></div>`;
+}
+function theatreSpinHtml(items) {
+  if (!items || !items.length) return "";
+  let it = items.find((x) => x.editKey === THEATRE.spinKey);
+  if (!it) { it = items[Math.floor(Math.random() * items.length)]; THEATRE.spinKey = it.editKey; }
+  const venueStr = (it.venues && it.venues.length ? it.venues.join(" / ") : it.venue) || "Cinema hall not logged";
+  const pplStr = it.people && it.people.length ? it.people.join(", ") : "";
+  const badges = [it.f && it.f.rating ? `★ ${it.f.rating}` : "", it.imax ? "IMAX" : "", it.doubleBill ? "Double bill" : "", it.rewatch ? `${it.watchCount || 2}× Rewatch` : ""].filter(Boolean);
+  return `<section class="th-st-sec"><div class="th-st-sh"><div><span class="th-st-kicker">Memory Flashback</span><h2>Spin the reel</h2></div><button class="th-btn-save" type="button" data-thspin>Spin again</button></div><div class="th-spin-stub"><div class="th-spin-p">${theatrePosterImg(it.f, it.title, it.releaseYear)}</div><div class="th-spin-body"><div class="th-spin-top"><span class="th-spin-no">ADMIT ONE · #${String(it.pos).padStart(3, "0")}</span>${badges.length ? `<div class="th-spin-badges">${badges.map((b) => `<span>${esc(b)}</span>`).join("")}</div>` : ""}</div><h3>${esc(it.title)}${it.releaseYear ? ` <small>(${it.releaseYear})</small>` : ""}</h3><div class="th-spin-meta"><div><span>Cinema</span><b>${esc(venueStr)}</b></div><div><span>When</span><b>${esc([it.dateLabel || (it.year ? String(it.year) : "—"), it.showtime || ""].filter(Boolean).join(" · "))}</b></div>${pplStr ? `<div><span>With</span><b>${esc(pplStr)}</b></div>` : ""}${it.price ? `<div><span>Ticket</span><b>${esc(it.price)}</b></div>` : ""}</div>${it.note ? `<p class="th-spin-note">${esc(it.note)}</p>` : ""}<div class="th-spin-acts"><button class="th-btn-ghost th-sm" type="button" data-thjump="${esc(it.editKey)}">Open full entry</button><button class="th-btn-ghost th-sm" type="button" data-thstub="${esc(it.editKey)}">View ticket stub</button></div></div></div></section>`;
+}
+function theatreIndiaMapHtml(items) {
+  const cMap = new Map();
+  for (const it of (items || [])) {
+    const cs = (it.cities && it.cities.length) ? it.cities : (it.city ? [it.city] : []);
+    for (const c of cs) {
+      if (!c) continue;
+      if (!cMap.has(c)) cMap.set(c, { name: c, items: [], venues: new Map(), years: new Set() });
+      const g = cMap.get(c);
+      g.items.push(it);
+      if (it.year && it.year >= 2012) g.years.add(it.year);
+      for (const vn of (it.venues || [])) if (!extractCity(vn) || extractCity(vn) === c) g.venues.set(vn, (g.venues.get(vn) || 0) + 1);
+    }
+  }
+  const list = [...cMap.values()].sort((a, b) => b.items.length - a.items.length);
+  if (!list.length) return "";
+  if (!THEATRE.mapCity || !cMap.has(THEATRE.mapCity)) THEATRE.mapCity = list[0].name;
+  const proj = (lat, lon) => [Math.round(((lon - 68) / (97.5 - 68)) * 312 + 24), Math.round(((37 - lat) / (37 - 7)) * 374 + 18)];
+  const maxN = Math.max(1, list[0].items.length);
+  const pinned = [], unpinned = [];
+  for (const g of list) {
+    const ll = TH_CITY_COORDS[g.name.toLowerCase().trim()];
+    if (ll) { const [x, y] = proj(ll[0], ll[1]); pinned.push({ ...g, x, y }); }
+    else unpinned.push(g);
+  }
+  const indiaPath = "M122,20 L138,18 L156,28 L168,46 L160,64 L166,78 L184,92 L206,108 L234,118 L260,122 L276,112 L292,118 L314,104 L334,116 L326,136 L308,148 L302,172 L290,186 L278,166 L268,176 L256,172 L248,196 L224,218 L196,246 L174,274 L160,308 L152,346 L132,384 L120,388 L108,358 L98,320 L86,284 L76,248 L72,214 L52,202 L38,184 L54,174 L42,162 L58,144 L76,120 L92,98 L102,72 L106,46 Z";
+  const pinsSvg = pinned.slice().reverse().map((g) => {
+    const r = Math.max(5.5, Math.min(18, 5 + Math.sqrt(g.items.length / maxN) * 13));
+    const on = g.name === THEATRE.mapCity;
+    return `<g class="th-mpin${on ? " is-on" : ""}" data-thmap-city="${esc(g.name)}" role="button" tabindex="0" aria-label="${esc(g.name)}: ${g.items.length} screenings"><circle class="th-mpin-halo" cx="${g.x}" cy="${g.y}" r="${(r + (on ? 9 : 4)).toFixed(1)}"/><circle class="th-mpin-dot" cx="${g.x}" cy="${g.y}" r="${r.toFixed(1)}"/><text class="th-mpin-lbl" x="${g.x}" y="${(g.y - r - 5).toFixed(1)}" text-anchor="middle">${esc(g.name)}</text></g>`;
+  }).join("");
+  const sel = cMap.get(THEATRE.mapCity) || list[0];
+  const rated = sel.items.filter((i) => i.f && i.f.rating);
+  const aR = rated.length ? avg(rated.map((i) => i.f.rating)) : null;
+  const yrs = [...sel.years].sort((a, b) => a - b);
+  const span = yrs.length >= 2 && yrs[0] !== yrs[yrs.length - 1] ? `${yrs[0]}–${yrs[yrs.length - 1]}` : (yrs[0] ? String(yrs[0]) : "");
+  const vPills = [...sel.venues.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([vn, n]) => `<button class="th-mp-v" type="button" data-thvenue="${esc(vn)}">${esc(vn.split(",")[0])} <b>${n}</b></button>`).join("");
+  const posters = sel.items.slice(0, 18).map((it) => `<button class="th-bfilm" type="button" data-thjump="${esc(it.editKey)}" title="${esc(it.title)}"><span class="th-bposter">${theatrePosterImg(it.f, it.title, it.releaseYear)}${it.f && it.f.rating ? `<i class="th-bstar">${stars(it.f.rating)}</i>` : ""}</span><span class="th-bfttl">${esc(it.title)}</span></button>`).join("");
+  const cityChips = list.map((g) => `<button class="th-btn-ghost th-sm${g.name === sel.name ? " is-on" : ""}" type="button" data-thmap-city="${esc(g.name)}">${esc(g.name)} (${g.items.length})</button>`).join("");
+  return `<section class="th-st-sec"><div class="th-st-sh"><div><span class="th-st-kicker">Atlas</span><h2>Interactive cinema map</h2></div><span class="th-st-meta">${plural(list.length, "city")} · tap any glowing pin</span></div><div class="th-map-grid"><div class="th-st-card th-map-stage"><svg class="th-map-svg" viewBox="0 0 360 410" role="img" aria-label="Cinema map of India"><defs><radialGradient id="thMapGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#e8c170" stop-opacity="0.55"/><stop offset="100%" stop-color="#e8c170" stop-opacity="0"/></radialGradient></defs><path class="th-map-land" d="${indiaPath}"/>${pinsSvg}</svg><div class="th-map-chips">${cityChips}</div></div><div class="th-st-card th-map-panel"><div class="th-st-h"><div><h3>${esc(sel.name)}</h3><small class="th-map-sub">${plural(sel.items.length, "screening")}${aR ? ` · ★ ${aR.toFixed(2)}` : ""}${span ? ` · ${span}` : ""}</small></div><button class="th-btn-ghost th-sm" type="button" ${dl(D.films(`${sel.name} cinema trips`, plural(sel.items.length, "screening"), sel.items.map((i) => i.f), { sort: "given" }))}>All ${sel.items.length}</button></div>${vPills ? `<div class="th-map-venues">${vPills}</div>` : ""}<div class="th-map-wall">${posters}</div></div></div></section>`;
+}
+function theatreBracketStart(items, size) {
+  const pool = (items || []).filter((i) => i.f && i.f.rating >= 4).slice().sort((a, b) => b.f.rating - a.f.rating || b.pos - a.pos);
+  const src = pool.length >= 4 ? pool : (items || []).slice();
+  const n = size === 16 && src.length >= 16 ? 16 : (src.length >= 8 ? 8 : (src.length >= 4 ? 4 : 0));
+  if (!n) { THEATRE.bracket = null; return; }
+  const top = src.slice(0, Math.min(src.length, n * 2));
+  for (let i = top.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [top[i], top[j]] = [top[j], top[i]]; }
+  THEATRE.bracket = { size: n, round: 1, match: 0, cur: top.slice(0, n).map((x) => x.editKey), next: [], history: [], champ: null };
+}
+function theatreBracketPick(side) {
+  const br = THEATRE.bracket;
+  if (!br || br.champ) return;
+  const a = br.cur[br.match * 2], b = br.cur[br.match * 2 + 1];
+  const win = side === 0 ? a : b, lose = side === 0 ? b : a;
+  if (!win) return;
+  br.next.push(win);
+  br.history.push({ round: br.round, win, lose });
+  br.match++;
+  if (br.match * 2 >= br.cur.length) {
+    if (br.next.length === 1) { br.champ = br.next[0]; }
+    else { br.cur = br.next; br.next = []; br.round++; br.match = 0; }
+  }
+}
+function theatreBracketHtml(items) {
+  if (!items || items.length < 4) return "";
+  const byK = new Map(items.map((i) => [i.editKey, i]));
+  if (!THEATRE.bracket) theatreBracketStart(items, THEATRE.brSize);
+  const br = THEATRE.bracket;
+  if (!br) return "";
+  const szTabs = [8, 16].filter((n) => items.length >= n).map((n) => `<button class="th-btn-ghost th-sm${THEATRE.brSize === n ? " is-on" : ""}" type="button" data-thbr-size="${n}">Top ${n}</button>`).join("");
+  const head = `<div class="th-st-sh"><div><span class="th-st-kicker">Knockout Tournament</span><h2>Best theatre night bracket</h2></div><div class="th-br-ctl">${szTabs}<button class="th-btn-ghost th-sm" type="button" data-thbr-new>Shuffle new</button></div></div>`;
+  if (br.champ && byK.has(br.champ)) {
+    const ch = byK.get(br.champ);
+    const beat = br.history.filter((h) => h.win === br.champ).map((h) => byK.get(h.lose)).filter(Boolean);
+    return `<section class="th-st-sec">${head}<div class="th-st-card th-br-champ"><div class="th-br-cp">${theatrePosterImg(ch.f, ch.title, ch.releaseYear)}</div><div class="th-br-cb"><span class="th-br-crown">All-Time #1 Theatre Night</span><h3>${esc(ch.title)}${ch.releaseYear ? ` <small>(${ch.releaseYear})</small>` : ""}</h3><p class="th-br-cmeta">${esc([ch.f && ch.f.rating ? `★ ${ch.f.rating}` : "", ch.venue ? ch.venue.split(",")[0] : "", ch.dateLabel || ""].filter(Boolean).join(" · "))}</p>${beat.length ? `<div class="th-br-path"><span>Defeated on the way:</span> ${beat.map((x) => `<b>${esc(x.title)}</b>`).join(" → ")}</div>` : ""}<div class="th-spin-acts"><button class="th-btn-save" type="button" data-thbr-new>Play again</button><button class="th-btn-ghost th-sm" type="button" data-thjump="${esc(ch.editKey)}">Open entry</button></div></div></div></section>`;
+  }
+  const a = byK.get(br.cur[br.match * 2]), b = byK.get(br.cur[br.match * 2 + 1]);
+  if (!a || !b) { theatreBracketStart(items, THEATRE.brSize); return ""; }
+  const left = br.cur.length;
+  const rName = left === 2 ? "Grand Final" : left === 4 ? "Semifinals" : left === 8 ? "Quarterfinals" : `Round of ${left}`;
+  const mCard = (it, side) => `<button class="th-br-card" type="button" data-thbr-pick="${side}"><span class="th-br-img">${theatrePosterImg(it.f, it.title, it.releaseYear)}</span><span class="th-br-info"><b>${esc(it.title)}</b><small>${esc([it.releaseYear ? String(it.releaseYear) : "", it.f && it.f.rating ? `★ ${it.f.rating}` : ""].filter(Boolean).join(" · "))}</small><small class="th-br-ven">${esc([it.venue ? it.venue.split(",")[0] : "", it.dateLabel || ""].filter(Boolean).join(" · "))}</small></span><span class="th-br-cta">Pick winner</span></button>`;
+  return `<section class="th-st-sec">${head}<div class="th-st-card th-br-arena"><div class="th-br-prog"><b>${rName}</b><span>Match ${br.match + 1} of ${left / 2} · tap the night that wins</span></div><div class="th-br-vs">${mCard(a, 0)}<span class="th-br-or">VS</span>${mCard(b, 1)}</div></div></section>`;
+}
+function theatreCollageHtml(items) {
+  if (!items || items.length < 4) return "";
+  const yMap = new Map();
+  for (const it of items) if (it.year && it.year >= 2012) yMap.set(it.year, (yMap.get(it.year) || 0) + 1);
+  const yrOpts = [...yMap.entries()].filter(([, n]) => n >= 4).sort((a, b) => b[0] - a[0]).map(([y, n]) => [String(y), `${y} (${n})`]);
+  const scopes = [["all", `All-time (${items.length})`], ["top", "Top rated (4.5★+)"], ...yrOpts];
+  const ratios = [["phone", "Phone wallpaper (9:16)"], ["desktop", "Desktop wallpaper (16:9)"], ["square", "Square mosaic (1:1)"]];
+  return `<section class="th-st-sec"><div class="th-st-sh"><div><span class="th-st-kicker">Wall Art</span><h2>Poster collage &amp; wallpaper maker</h2></div><span class="th-st-meta">Borderless high-res mosaic · previews in browser</span></div><div class="th-st-card th-col-bar"><div class="th-col-ctls"><select class="th-sel" data-thcol-scope aria-label="Collage scope">${scopes.map(([k, l]) => `<option value="${esc(k)}"${THEATRE.colScope === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select><select class="th-sel" data-thcol-ratio aria-label="Collage format">${ratios.map(([k, l]) => `<option value="${esc(k)}"${THEATRE.colRatio === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select><label class="th-col-chk"><input type="checkbox" data-thcol-foot${THEATRE.colFooter ? " checked" : ""}> Title strip</label></div><button class="th-btn-save" type="button" data-thcol-go>Create collage</button></div></section>`;
+}
+async function theatreMakeCollage(items, scope, ratio, showFooter, btnEl) {
+  let pool = (items || []).slice();
+  let lbl = "ALL-TIME";
+  if (scope === "top") { pool = pool.filter((i) => i.f && i.f.rating >= 4.5); lbl = "TOP RATED"; }
+  else if (scope && scope !== "all") { pool = pool.filter((i) => String(i.year || "") === String(scope)); lbl = String(scope); }
+  if (!pool.length) return;
+  const dims = ratio === "desktop" ? [1920, 1080, 10, 4] : ratio === "square" ? [1440, 1440, 7, 5] : [1080, 1920, 5, 6];
+  const [W, H, cols, rows] = dims;
+  const need = cols * rows;
+  const withP = pool.map((it) => { const m = metaOf(it.f), bk = (!m || !m.poster) ? matchTheatreBooking(it.title, it.releaseYear) : null; return { it, p: (m && m.poster) || (bk && bk.poster) || "" }; });
+  const chosen = [];
+  const src = withP.filter((x) => x.p).length >= Math.min(8, need) ? withP.filter((x) => x.p) : withP;
+  for (let i = 0; i < need; i++) chosen.push(src[i % src.length]);
+  const prevTxt = btnEl ? btnEl.textContent : "";
+  if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Building mosaic…"; }
+  try {
+    const loadImg = (url) => new Promise((res) => {
+      if (!url) { res(null); return; }
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      const tm = setTimeout(() => res(null), 5000);
+      img.onload = () => { clearTimeout(tm); res(img); };
+      img.onerror = () => { clearTimeout(tm); res(null); };
+      img.src = url;
+    });
+    const base = typeof imgBase === "function" ? imgBase("w342") : "";
+    const imgs = [];
+    for (let i = 0; i < chosen.length; i += 8) {
+      const part = await Promise.all(chosen.slice(i, i + 8).map((x) => loadImg(x.p ? base + x.p : "")));
+      imgs.push(...part);
+    }
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    if (!g) return;
+    g.fillStyle = "#0b0a0f"; g.fillRect(0, 0, W, H);
+    const cw = W / cols, ch = H / rows;
+    for (let i = 0; i < need; i++) {
+      const r = Math.floor(i / cols), c = i % cols, x = Math.round(c * cw), y = Math.round(r * ch);
+      const w = Math.ceil(cw) + 1, h = Math.ceil(ch) + 1;
+      const im = imgs[i];
+      if (im && im.naturalWidth) {
+        const sc = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+        const dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+        g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+        g.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+        g.restore();
+      } else {
+        g.fillStyle = "#181520"; g.fillRect(x, y, w, h);
+        g.strokeStyle = "rgba(232,193,112,0.22)"; g.strokeRect(x + 6, y + 6, w - 12, h - 12);
+        g.fillStyle = "#f7f4ec"; g.font = "600 18px Georgia, serif";
+        g.fillText(String(chosen[i].it.title || "").slice(0, 18), x + 14, y + h / 2);
+      }
+    }
+    const vig = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.72);
+    vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(8,7,12,0.42)");
+    g.fillStyle = vig; g.fillRect(0, 0, W, H);
+    if (showFooter) {
+      const fh = Math.round(H * 0.085);
+      const fg = g.createLinearGradient(0, H - fh * 1.6, 0, H);
+      fg.addColorStop(0, "rgba(8,7,12,0)"); fg.addColorStop(1, "rgba(8,7,12,0.92)");
+      g.fillStyle = fg; g.fillRect(0, H - fh * 1.6, W, fh * 1.6);
+      g.fillStyle = "#e8c170"; g.font = `700 ${Math.round(Math.min(W, H) * 0.022)}px system-ui, sans-serif`;
+      g.textAlign = "center";
+      g.fillText(`CREDITS ROLL  ·  THEATRE ARCHIVE  ·  ${lbl} (${pool.length} FILMS)`, W / 2, H - Math.round(fh * 0.42));
+      g.textAlign = "start";
+    }
+    theatreDownloadPng(cv, `theatre-collage-${lbl.toLowerCase().replace(/\s+/g, "-")}-${ratio}.png`);
+  } finally {
+    if (btnEl) { btnEl.disabled = false; btnEl.textContent = prevTxt || "Create collage"; }
+  }
+}
+function theatreWebHtml(items) {
+  if (!items || items.length < 3) return "";
+  const mode = THEATRE.webMode || "all";
+  const hubs = new Map();
+  const addHub = (id, name, kind, it) => {
+    if (!name) return;
+    let h = hubs.get(id);
+    if (!h) { h = { id, name, kind, items: [] }; hubs.set(id, h); }
+    if (!h.items.some((x) => x.editKey === it.editKey)) h.items.push(it);
+  };
+  for (const it of items) {
+    const m = metaOf(it.f);
+    if (mode === "all" || mode === "directors") for (const d of roleNames(m, "d")) addHub(`d:${d}`, d, "Director", it);
+    if (mode === "all" || mode === "actors") for (const c of roleNames(m, "c").slice(0, 6)) addHub(`a:${c}`, c, "Actor", it);
+    if (mode === "all" || mode === "buddies") for (const p of (it.people || [])) if (p && p !== "Solo") addHub(`b:${p}`, p, "Buddy", it);
+  }
+  const topHubs = [...hubs.values()].filter((h) => h.items.length >= 2).sort((a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name)).slice(0, 16);
+  if (!topHubs.length) return "";
+  const byFilm = new Map(items.map((i) => [`f:${i.editKey}`, i]));
+  let focus = THEATRE.webFocus;
+  if (!focus || (!hubs.has(focus) && !byFilm.has(focus))) focus = topHubs[0].id;
+  const isFilmFocus = byFilm.has(focus);
+  let centerTitle = "", centerSub = "", spokes = [];
+  if (isFilmFocus) {
+    const it = byFilm.get(focus);
+    centerTitle = it.title;
+    centerSub = [it.releaseYear ? String(it.releaseYear) : "", it.f && it.f.rating ? `★ ${it.f.rating}` : ""].filter(Boolean).join(" · ");
+    const m = metaOf(it.f);
+    for (const d of roleNames(m, "d")) if (hubs.has(`d:${d}`)) spokes.push({ id: `d:${d}`, label: d, sub: "Director", kind: "hub", count: hubs.get(`d:${d}`).items.length });
+    for (const c of roleNames(m, "c").slice(0, 5)) if (hubs.has(`a:${c}`)) spokes.push({ id: `a:${c}`, label: c, sub: "Actor", kind: "hub", count: hubs.get(`a:${c}`).items.length });
+    for (const p of (it.people || [])) if (p !== "Solo" && hubs.has(`b:${p}`)) spokes.push({ id: `b:${p}`, label: p, sub: "Buddy", kind: "hub", count: hubs.get(`b:${p}`).items.length });
+  } else {
+    const h = hubs.get(focus);
+    centerTitle = h.name;
+    centerSub = `${h.kind} · ${plural(h.items.length, "theatre film")}`;
+    spokes = h.items.slice(0, 14).map((it) => ({ id: `f:${it.editKey}`, editKey: it.editKey, label: it.title, sub: it.f && it.f.rating ? `★ ${it.f.rating}` : (it.year ? String(it.year) : ""), kind: "film", it }));
+  }
+  const cx = 240, cy = 180, rad = spokes.length > 10 ? 128 : 114;
+  const linesSvg = [], nodesSvg = [];
+  spokes.forEach((sp, i) => {
+    const ang = (i / Math.max(1, spokes.length)) * Math.PI * 2 - Math.PI / 2;
+    const x = Math.round(cx + Math.cos(ang) * rad), y = Math.round(cy + Math.sin(ang) * rad);
+    const short = sp.label.length > 16 ? sp.label.slice(0, 15) + "…" : sp.label;
+    linesSvg.push(`<line class="th-wline" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`);
+    nodesSvg.push(`<g class="th-wnode${sp.kind === "hub" ? " is-hub" : ""}" data-thweb-focus="${esc(sp.id)}" role="button" tabindex="0"><circle cx="${x}" cy="${y}" r="${sp.kind === "hub" ? 13 : 10}"/><text class="th-wlbl" x="${x}" y="${y + (y < cy ? -16 : 22)}" text-anchor="middle">${esc(short)}</text></g>`);
+  });
+  const modes = [["all", "All"], ["directors", "Directors"], ["actors", "Actors"], ["buddies", "Buddies"]].map(([k, l]) => `<button class="th-btn-ghost th-sm${mode === k ? " is-on" : ""}" type="button" data-thweb-mode="${k}">${l}</button>`).join("");
+  const chips = topHubs.map((h) => `<button class="th-btn-ghost th-sm${focus === h.id ? " is-on" : ""}" type="button" data-thweb-focus="${esc(h.id)}">${esc(h.name)} (${h.items.length})</button>`).join("");
+  const sideList = isFilmFocus
+    ? `<div class="th-web-slist">${spokes.map((sp) => `<button class="th-rwrow" type="button" data-thweb-focus="${esc(sp.id)}"><span class="th-bav th-wav">${esc(thInitials(sp.label))}</span><span class="th-rwinfo"><b>${esc(sp.label)}</b><small>${esc(sp.sub)} · ${plural(sp.count, "film")}</small></span><span class="th-rwr">Explore →</span></button>`).join("")}</div>`
+    : `<div class="th-web-slist">${spokes.slice(0, 8).map((sp) => `<button class="th-rwrow" type="button" data-thjump="${esc(sp.editKey)}"><span class="th-dbimg">${theatrePosterImg(sp.it.f, sp.it.title, sp.it.releaseYear)}</span><span class="th-rwinfo"><b>${esc(sp.label)}</b><small>${esc([sp.it.venue ? sp.it.venue.split(",")[0] : "", sp.it.dateLabel || ""].filter(Boolean).join(" · "))}</small></span><span class="th-rwr">${esc(sp.sub || "Open")}</span></button>`).join("")}</div>`;
+  return `<section class="th-st-sec"><div class="th-st-sh"><div><span class="th-st-kicker">Constellation</span><h2>Connection web</h2></div><div class="th-mr-tabs">${modes}</div></div><div class="th-web-grid"><div class="th-st-card th-web-stage"><svg class="th-web-svg" viewBox="0 0 480 360" role="img" aria-label="Theatre connection web">${linesSvg.join("")}${nodesSvg.join("")}<g class="th-wcenter"><circle cx="${cx}" cy="${cy}" r="24"/><text class="th-wclbl" x="${cx}" y="${cy + 38}" text-anchor="middle">${esc(centerTitle.length > 24 ? centerTitle.slice(0, 23) + "…" : centerTitle)}</text></g></svg><div class="th-map-chips">${chips}</div></div><div class="th-st-card th-web-panel"><div class="th-st-h"><div><h3>${esc(centerTitle)}</h3><small class="th-map-sub">${esc(centerSub)}</small></div>${isFilmFocus ? `<button class="th-btn-ghost th-sm" type="button" data-thjump="${esc(byFilm.get(focus).editKey)}">Open film</button>` : ""}</div><p class="th-web-hint">Tap any node in the web to jump through shared directors, actors, and cinema buddies.</p>${sideList}</div></div></section>`;
+}
+function theatreExploreHtml(items, lib) {
+  return `<div class="th-st">${theatreOnThisDayHtml(items)}${theatreSpinHtml(items)}${theatreIndiaMapHtml(items)}${theatreBracketHtml(items)}${theatreCollageHtml(items)}${theatreWebHtml(items)}</div>`;
+}
 function theatreArchiveHtml(lib, isMobile) {
   const L = theatreList(lib);
   if (!L) return `<div class="empty">Import a Letterboxd list named "Films Watched in Theatres" to build your personal cinema archive.</div>`;
@@ -1191,7 +1469,7 @@ function theatreArchiveHtml(lib, isMobile) {
     doubles ? `<b>${fmtN(doubles)}</b> double-bill` : "",
     withPrice ? `<b>${fmtN(withPrice)}</b> priced` : "",
   ].filter(Boolean);
-  const tabs = `<div class="th-tabs" role="tablist" aria-label="Theatre archive view">${[["archive", "Archive"], ["stats", "Stats"]].map(([k, l]) => `<button class="th-tab${THEATRE.tab === k ? " is-on" : ""}" type="button" role="tab" aria-selected="${THEATRE.tab === k}" data-thtab="${k}">${l}</button>`).join("")}</div>`;
+  const tabs = `<div class="th-tabs" role="tablist" aria-label="Theatre archive view">${[["archive", "Archive"], ["stats", "Stats"], ["explore", "Explore"]].map(([k, l]) => `<button class="th-tab${THEATRE.tab === k ? " is-on" : ""}" type="button" role="tab" aria-selected="${THEATRE.tab === k}" data-thtab="${k}">${l}</button>`).join("")}</div>`;
   const ledger = `<div class="th-ledger"><div class="th-ledger-left">${tabs}<div class="th-ledger-items">${ledgerParts.map((p) => `<span>${p}</span>`).join('<i aria-hidden="true">·</i>')}</div></div><div class="th-ledger-acts">${THEATRE.tab === "archive" ? `<button class="th-btn-ghost${THEATRE.groupByYear ? " is-on" : ""}" type="button" data-thyear-toggle title="Group posters by watch year">By year</button>` : ""}${editable ? `${THEATRE.tab === "archive" ? `<button class="th-btn-ghost${THEATRE.showMissing ? " is-on" : ""}" type="button" data-thmissing-toggle title="Toggle temporary missing-data icons">Missing</button><button class="th-btn-ghost${THEATRE.selectMode ? " is-on" : ""}" type="button" data-thselect-toggle>${THEATRE.selectMode ? "Done" : "Select"}</button>` : ""}<button class="th-btn-save" type="button" data-thadd>+ Add</button>` : ""}</div></div>`;
   const tags = [["all", "All screenings"], ["missing", "Missing details"], ["imax", "IMAX"], ["double", "Double bills"], ["price", "With ticket price"], ["rewatch", "Theatre rewatches"], ["rerelease", "Re-releases"], ["dubbed", "Hindi dubbed"], ["notes", "With notes"]];
   const yMap = new Map(), sMap = new Map(); for (const it of items) { if (it.year && it.year >= 2012) yMap.set(it.year, (yMap.get(it.year) || 0) + 1); for (const st of (it.showtimes || [])) sMap.set(st, (sMap.get(st) || 0) + 1); } const yearOpts = [...yMap.entries()].sort((a, b) => b[0] - a[0]).map(([y, n]) => [String(y), `${y} (${n})`]);
@@ -1204,9 +1482,13 @@ function theatreArchiveHtml(lib, isMobile) {
     const modal = theatreModalHtml(items, editable);
     return `<div class="th-wrap" data-thmobile="${isMobile ? "1" : "0"}">${ledger}${theatreStatsHtml(items, lib)}${modal}</div>`;
   }
+  if (THEATRE.tab === "explore") {
+    const modal = theatreModalHtml(items, editable);
+    return `<div class="th-wrap" data-thmobile="${isMobile ? "1" : "0"}">${ledger}${theatreExploreHtml(items, lib)}${modal}</div>`;
+  }
   const filtered = theatreFilterItems(items);
   const bulkBar = editable && THEATRE.selectMode ? theatreBulkBarHtml(filtered, items) : "";
-  return `<div class="th-wrap" data-thmobile="${isMobile ? "1" : "0"}">${ledger}${toolbar}${bulkBar}<div id="theatre-list">${theatreCardsHtml(filtered, items.length, isMobile, items)}</div>${desc}</div>`;
+  return `<div class="th-wrap" data-thmobile="${isMobile ? "1" : "0"}">${ledger}${theatreOnThisDayHtml(items)}${toolbar}${bulkBar}<div id="theatre-list">${theatreCardsHtml(filtered, items.length, isMobile, items)}</div>${desc}</div>`;
 }
 function theatreRedraw() { const isM = typeof SITE_DEVICE !== "undefined" && SITE_DEVICE === "phone"; if (isM) { render(); return; } if (state.page === "drill" && state.drill && state.drill.kind === "theatres") renderDrillPage(); }
 function theatreCurrentLib() {
@@ -1241,7 +1523,8 @@ document.addEventListener("change", (e) => {
     if (s.checked && form.elements.watchCount && (+form.elements.watchCount.value || 1) < 2) form.elements.watchCount.value = "2";
     return;
   }
-  if (!s.matches || !s.matches(".th-sel")) return; if (s.hasAttribute("data-thwrap-yr")) { THEATRE.wrappedYr = s.value; return; }
+  if (s.hasAttribute("data-thcol-foot")) { THEATRE.colFooter = !!s.checked; return; }
+  if (!s.matches || !s.matches(".th-sel")) return; if (s.hasAttribute("data-thwrap-yr")) { THEATRE.wrappedYr = s.value; return; } if (s.hasAttribute("data-thcol-scope")) { THEATRE.colScope = s.value; return; } if (s.hasAttribute("data-thcol-ratio")) { THEATRE.colRatio = s.value; return; }
   if (s.hasAttribute("data-thsel-year")) THEATRE.year = s.value;
   else if (s.hasAttribute("data-thsel-venue")) THEATRE.venue = s.value;
   else if (s.hasAttribute("data-thsel-person")) THEATRE.person = s.value;
@@ -1252,11 +1535,11 @@ document.addEventListener("change", (e) => {
 });
 document.addEventListener("click", (e) => {
   if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-thclosebg")) { THEATRE.open = null; THEATRE.edit = null; THEATRE.buddy = null; THEATRE.venueModal = null; theatreRedraw(); return; }
-  const t = e.target.closest && e.target.closest("[data-thtab],[data-thopen],[data-thclose],[data-thclear],[data-thpick-person],[data-thyear-toggle],[data-thbuddy], [data-thvenue],[data-thjump],[data-thstub],[data-thwrap-go],[data-thmmode],[data-thmissing-toggle],[data-thselect-toggle],[data-thselect-all],[data-thselect-clear],[data-thadd-venue],[data-thdel-venue],[data-thedit],[data-thadd],[data-thcancel],[data-threset],[data-thremove],[data-theditdesc],[data-thdesccancel],[data-thdescreset]");
+  const t = e.target.closest && e.target.closest("[data-thspin],[data-thmap-city],[data-thbr-pick],[data-thbr-new],[data-thbr-size],[data-thcol-go],[data-thweb-mode],[data-thweb-focus],[data-thtab],[data-thopen],[data-thclose],[data-thclear],[data-thpick-person],[data-thyear-toggle],[data-thbuddy], [data-thvenue],[data-thjump],[data-thstub],[data-thwrap-go],[data-thmmode],[data-thmissing-toggle],[data-thselect-toggle],[data-thselect-all],[data-thselect-clear],[data-thadd-venue],[data-thdel-venue],[data-thedit],[data-thadd],[data-thcancel],[data-threset],[data-thremove],[data-theditdesc],[data-thdesccancel],[data-thdescreset]");
   if (!t) return;
   if (t.dataset.thtab != null) { THEATRE.tab = t.dataset.thtab; THEATRE.open = null; THEATRE.edit = null; THEATRE.buddy = null; THEATRE.venueModal = null; THEATRE.selectMode = false; THEATRE.selected.clear(); THEATRE.bulkMsg = ""; theatreRedraw(); return; }
   if (t.hasAttribute("data-thadd-venue")) { const box = t.closest("[data-thextra-venues]"); theatreAppendVenueRow(box && box.querySelector("[data-thev-list]")); return; }
-  if (t.hasAttribute("data-thdel-venue")) { const row = t.closest(".th-evrow"); if (row) row.remove(); return; } if (t.hasAttribute("data-thyear-toggle")) { THEATRE.groupByYear = !THEATRE.groupByYear; theatreRedraw(); return; } if (t.dataset.thbuddy != null) { THEATRE.buddy = t.dataset.thbuddy; THEATRE.venueModal = null; THEATRE.open = null; THEATRE.edit = null; theatreRedraw(); return; } if (t.dataset.thvenue != null) { THEATRE.venueModal = t.dataset.thvenue; THEATRE.buddy = null; THEATRE.open = null; THEATRE.edit = null; theatreRedraw(); return; } if (t.dataset.thjump != null) { THEATRE.buddy = null; THEATRE.venueModal = null; THEATRE.open = t.dataset.thjump; THEATRE.edit = null; theatreRedraw(); return; } if (t.dataset.thstub != null) { const lib = theatreCurrentLib(), L = theatreList(lib); const it = L && parseTheatreItems(L, lib).find((x) => x.editKey === t.dataset.thstub); if (it) theatreDownloadStub(it); return; } if (t.hasAttribute("data-thwrap-go")) { const lib = theatreCurrentLib(), L = theatreList(lib); if (L) theatreDownloadWrapped(parseTheatreItems(L, lib), THEATRE.wrappedYr); return; } if (t.dataset.thmmode != null) { THEATRE.monthMode = t.dataset.thmmode; theatreRedraw(); return; }
+  if (t.hasAttribute("data-thdel-venue")) { const row = t.closest(".th-evrow"); if (row) row.remove(); return; } if (t.hasAttribute("data-thyear-toggle")) { THEATRE.groupByYear = !THEATRE.groupByYear; theatreRedraw(); return; } if (t.dataset.thbuddy != null) { THEATRE.buddy = t.dataset.thbuddy; THEATRE.venueModal = null; THEATRE.open = null; THEATRE.edit = null; theatreRedraw(); return; } if (t.dataset.thvenue != null) { THEATRE.venueModal = t.dataset.thvenue; THEATRE.buddy = null; THEATRE.open = null; THEATRE.edit = null; theatreRedraw(); return; } if (t.dataset.thjump != null) { THEATRE.buddy = null; THEATRE.venueModal = null; THEATRE.open = t.dataset.thjump; THEATRE.edit = null; theatreRedraw(); return; } if (t.dataset.thstub != null) { const lib = theatreCurrentLib(), L = theatreList(lib); const it = L && parseTheatreItems(L, lib).find((x) => x.editKey === t.dataset.thstub); if (it) theatreDownloadStub(it); return; } if (t.hasAttribute("data-thwrap-go")) { const lib = theatreCurrentLib(), L = theatreList(lib); if (L) theatreDownloadWrapped(parseTheatreItems(L, lib), THEATRE.wrappedYr); return; } if (t.dataset.thmmode != null) { THEATRE.monthMode = t.dataset.thmmode; theatreRedraw(); return; } if (t.hasAttribute("data-thspin")) { const lib = theatreCurrentLib(), L = theatreList(lib), arr = L ? parseTheatreItems(L, lib) : []; if (arr.length > 1) { let pick = arr[Math.floor(Math.random() * arr.length)]; if (pick.editKey === THEATRE.spinKey) pick = arr[(arr.indexOf(pick) + 1) % arr.length]; THEATRE.spinKey = pick.editKey; theatreRedraw(); } return; } if (t.dataset.thmapCity != null) { THEATRE.mapCity = t.dataset.thmapCity; theatreRedraw(); return; } if (t.dataset.thbrPick != null) { theatreBracketPick(+t.dataset.thbrPick); theatreRedraw(); return; } if (t.hasAttribute("data-thbr-new")) { const lib = theatreCurrentLib(), L = theatreList(lib); if (L) theatreBracketStart(parseTheatreItems(L, lib), THEATRE.brSize); theatreRedraw(); return; } if (t.dataset.thbrSize != null) { THEATRE.brSize = +t.dataset.thbrSize || 8; const lib = theatreCurrentLib(), L = theatreList(lib); if (L) theatreBracketStart(parseTheatreItems(L, lib), THEATRE.brSize); theatreRedraw(); return; } if (t.hasAttribute("data-thcol-go")) { const lib = theatreCurrentLib(), L = theatreList(lib); if (L) theatreMakeCollage(parseTheatreItems(L, lib), THEATRE.colScope, THEATRE.colRatio, THEATRE.colFooter, t); return; } if (t.dataset.thwebMode != null) { THEATRE.webMode = t.dataset.thwebMode; THEATRE.webFocus = ""; theatreRedraw(); return; } if (t.dataset.thwebFocus != null) { THEATRE.webFocus = t.dataset.thwebFocus; theatreRedraw(); return; }
   if (t.hasAttribute("data-thmissing-toggle")) { THEATRE.showMissing = !THEATRE.showMissing; theatreRedraw(); return; }
   if (t.hasAttribute("data-thselect-toggle")) { THEATRE.selectMode = !THEATRE.selectMode; THEATRE.selected.clear(); THEATRE.bulkMsg = ""; THEATRE.open = null; THEATRE.edit = null; theatreRedraw(); return; }
   if (t.hasAttribute("data-thselect-all")) {
