@@ -33,6 +33,7 @@ const THEATRE_BOOKINGS = [
   { t: "dunepartthree", y: 2026, d: "24 Dec 2026", v: "PVR Priya IMAX, Delhi", p: "₹530 (paid ₹128.65)", imax: 1, db: 1 },
   { t: "king", y: 2026, d: "24 Dec 2026", v: "Miraj Maximum, Gurgaon", p: "₹500 (paid ₹94.40)", db: 1 },
   { t: "ramayana", y: 2026, d: "24 Nov 2026", v: "PVR MGF, Gurgaon", p: "₹396 for 4 (paid ₹485.68)" },
+   { t: "ramayanariseofalegend", y: 2026, d: "24 Nov 2026", v: "PVR MGF, Gurgaon", p: "₹396 for 4 (paid ₹485.68)" },
   { t: "martysupreme", y: 2025, d: "27 Jan 2026", v: "PVR Select Citywalk, Delhi", p: "₹447 for 3 (paid ₹400.88)" },
   { t: "avatarfireandash", y: 2025, d: "31 Dec 2025", v: "PVR Priya IMAX, Delhi", p: "₹470 (paid ₹87.32)", imax: 1 },
   { t: "dhurandhar", y: 2025, d: "9 Dec 2025", v: "Delite Cinema, Delhi", p: "₹315 for 3 (paid ₹318.85)" },
@@ -81,6 +82,12 @@ const THEATRE_BOOKINGS = [
   { t: "fantasticbeastsandwheretofindthem", y: 2016, d: "24 Nov 2016", v: "PVR Plaza-CP, Delhi", p: "₹350 for 2 (paid ₹309.52)" },
   { t: "pk", y: 2014, d: "19 Dec 2014", v: "Mona 70mm, Patna", p: "₹280 for 2 (paid ₹313.70)" },
 ];
+const THEATRE_WATCH_YEAR = {
+  zero: 2018, themanwhofeelsnopain: 2019, mardkodardnahihota: 2019, tenet: 2020,
+  anactionhero: 2022, avatarthewayofwater: 2022, inception: 2023, talktome: 2023,
+  parinda: 2023, dunki: 2024, anatomyofafall: 2024, thezoneofinterest: 2024,
+  lostladies: 2024, laapataaladies: 2024, tumbbad: 2024, nosferatu: 2025,
+}; 
 const thNormTitle = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
 function matchTheatreBooking(name, year) {
   const nt = thNormTitle(name);
@@ -127,7 +134,7 @@ function parseTheatreItems(L, lib) {
     if (ov && ov.hidden) continue;
     const dDates = (f.entries || []).map((e) => e.date).filter(Boolean).sort();
     const dDate = dDates[dDates.length - 1] || "";
-    const mD = note.match(rDate), rawDate = mD ? mD[1].trim() : "";
+    const mD = note.match(rDate) || note.match(/\b(\d{1,2}\/\d{1,2}\/\d{2,4})\b/), rawDate = mD ? mD[1].trim() : "";
     let dateLabel = dDate ? fmtDate(dDate) : rawDate;
     let venue = "";
     const mV = note.match(rVenue);
@@ -154,6 +161,11 @@ function parseTheatreItems(L, lib) {
       if (bk.imax) imax = true;
       if (bk.db) doubleBill = true;
     }
+     const wy = THEATRE_WATCH_YEAR[thNormTitle(f.name)];
+     if (!rawDate && !(bk && bk.d)) {
+       if (wy && (!dDate || +dDate.slice(0, 4) !== wy)) dateLabel = String(wy);
+       else if (!dateLabel && releaseYear) dateLabel = String(releaseYear);
+     }
     if (ov) {
       if (ov.title) title = ov.title;
       if (ov.year) releaseYear = ov.year;
@@ -167,9 +179,9 @@ function parseTheatreItems(L, lib) {
       rerelease = !!ov.rerelease;
       finalNote = ov.note;
     }
-    let year = dDate && !ov ? +dDate.slice(0, 4) : null;
-    if (!year && dateLabel) { const y4 = dateLabel.match(/\b(19|20)\d{2}\b/), y2 = dateLabel.match(/\/(\d{2})\b/); year = y4 ? +y4[0] : y2 ? 2000 + +y2[1] : null; }
-    if (!year && dDate) year = +dDate.slice(0, 4);
+    let year = null;
+    if (dateLabel) { const y4 = dateLabel.match(/\b(19|20)\d{2}\b/), y2 = dateLabel.match(/\/(\d{2})\b/); year = y4 ? +y4[0] : y2 ? 2000 + +y2[1] : null; }
+    if (!year && dDate && !ov) year = +dDate.slice(0, 4);
     const hasPrice = !!price || /rupees|ticket\s*price|₹/i.test(finalNote);
     out.push({ editKey: f.key, editId: ov ? ov.id : theatreId(f.key), edited: !!ov, added: false, f, title, releaseYear, pos: x.pos, note: finalNote, dDate, dateLabel, year, venue, people, showtime, price, doubleBill, imax, rerelease, hasPrice });
   }
