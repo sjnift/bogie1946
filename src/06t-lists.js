@@ -764,6 +764,21 @@ document.addEventListener("click", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && (THEATRE.open || THEATRE.edit === "__new__")) { THEATRE.open = null; THEATRE.edit = null; theatreRedraw(); } });
+function theatreGmailConflicts(bk, next) {
+  if (!bk) return [];
+  const diffs = [];
+  if (bk.d && next.date !== bk.d) diffs.push(`Date (Gmail: ${bk.d})`);
+  const bkV = bk.v ? (normVenue(bk.v) || bk.v) : "";
+  if (bkV && !(next.venues || []).includes(bkV)) diffs.push(`Cinema (Gmail: ${bkV})`);
+  const bkCity = bkV ? extractCity(bkV) : "";
+  if (bkCity && next.city && next.city !== bkCity) diffs.push(`City (Gmail: ${bkCity})`);
+  if (bk.s && next.showtime !== bk.s) diffs.push(`Showtime (Gmail: ${bk.s})`);
+  if (bk.p && next.price !== bk.p) diffs.push(`Ticket price (Gmail: ${bk.p})`);
+  if (bk.imax && !next.imax) diffs.push("IMAX tag (Gmail: IMAX)");
+  if (bk.db && !next.doubleBill) diffs.push("Double bill tag (Gmail: Double bill)");
+  return diffs;
+}
+
 document.addEventListener("submit", (e) => {
   const f = e.target;
   if (!f || (!f.hasAttribute("data-thform") && !f.hasAttribute("data-thdescform") && !f.hasAttribute("data-thbulkform"))) return;
@@ -804,6 +819,25 @@ document.addEventListener("submit", (e) => {
       const nextWc = nextRw ? Math.max(2, nextVs.length, it.watchCount || 2) : 1;
       recs.push({ id: it.editId || theatreId(it.editKey), kind: "theatre", user: u, k: it.added ? (it.f.key || filmKey(it.title, it.releaseYear)) : it.editKey, added: !!it.added, hidden: false, title: it.title, year: it.releaseYear, date: bDate || it.dateLabel, venue: nextVenueStr, city: nextCity, people: nextPeople.join(", "), showtime: bShow || it.showtime, price: it.price, doubleBill: bDb ? true : it.doubleBill, imax: bImax ? true : it.imax, rerelease: bRe ? true : it.rerelease, hindiDub: bDub && !it.origHindi ? true : it.hindiDub, rewatch: nextRw, watchCount: nextWc, note: it.note, at: now });
     }
+    const gmWarns = [];
+    for (const k of THEATRE.selected) {
+      const it = byK.get(k);
+      if (!it) continue;
+      const bk = matchTheatreBooking(it.title, it.releaseYear);
+      if (!bk) continue;
+      const bkV = bk.v ? (normVenue(bk.v) || bk.v) : "";
+      const bkCity = bkV ? extractCity(bkV) : "";
+      const ch = [];
+      if (bDate && bk.d && bDate !== bk.d) ch.push("Date");
+      if (bVenues.length && vMode === "replace" && bkV && !bVenues.includes(bkV)) ch.push("Cinema");
+      if (bCity && bkCity && normCity(bCity) !== bkCity) ch.push("City");
+      if (bShow && bk.s && bShow !== bk.s) ch.push("Showtime");
+      if (ch.length) gmWarns.push(`• ${it.title} (${ch.join(", ")})`);
+    }
+    if (gmWarns.length) {
+      const shown = gmWarns.slice(0, 6).join("\n") + (gmWarns.length > 6 ? `\n…and ${gmWarns.length - 6} more` : "");
+      if (!confirm(`You are overriding booking data retrieved from your Gmail for:\n${shown}\n\nProceed and override Gmail booking data?`)) return;
+    }
     const count = recs.length;
     THEATRE.selected.clear();
     THEATRE.bulkMsg = `Updated ${count} ${count === 1 ? "film" : "films"}`;
@@ -819,9 +853,17 @@ document.addEventListener("submit", (e) => {
   const venueStr = allVs.join(" ; ");
   const cityVal = f.elements.city ? f.elements.city.value.trim() : "";
   const isRw = !!f.elements.rewatch.checked || (parseInt(f.elements.watchCount.value, 10) > 1) || allVs.length > 1;
+  const finalDate = f.elements.date.value.trim();
+  const finalCity = normCity(cityVal) || extractCity(allVs[0] || "");
+  const finalShow = normShowtime(f.elements.showtime.value);
+  const finalPrice = f.elements.price.value.trim();
+  const finalDb = !!f.elements.doubleBill.checked;
+  const finalImax = !!f.elements.imax.checked;
+  const gmDiffs = theatreGmailConflicts(matchTheatreBooking(title, year), { date: finalDate, venues: allVs, city: finalCity, showtime: finalShow, price: finalPrice, imax: finalImax, doubleBill: finalDb });
+  if (gmDiffs.length && !confirm(`"${title}" has booking details retrieved from your Gmail:\n• ${gmDiffs.join("\n• ")}\n\nOverride the Gmail booking data with your changes?`)) return;
   THEATRE.edit = null;
   THEATRE.open = isNew ? id : key;
-  theatreSaveRec({ id, kind: "theatre", user: theatreUser(), k: isNew ? filmKey(title, year) : key, added: isNew || isAdded, hidden: false, title, year, date: f.elements.date.value.trim(), venue: venueStr, city: normCity(cityVal) || extractCity(allVs[0] || ""), people: f.elements.people.value.trim(), showtime: normShowtime(f.elements.showtime.value), price: f.elements.price.value.trim(), doubleBill: !!f.elements.doubleBill.checked, imax: !!f.elements.imax.checked, rerelease: !!f.elements.rerelease.checked, hindiDub: !!(f.elements.hindiDub && f.elements.hindiDub.checked), rewatch: isRw, watchCount: isRw ? Math.max(2, allVs.length, parseInt(f.elements.watchCount.value, 10) || 2) : 1, note: f.elements.note.value.trim(), at: new Date().toISOString() });
+  theatreSaveRec({ id, kind: "theatre", user: theatreUser(), k: isNew ? filmKey(title, year) : key, added: isNew || isAdded, hidden: false, title, year, date: finalDate, venue: venueStr, city: finalCity, people: f.elements.people.value.trim(), showtime: finalShow, price: finalPrice, doubleBill: finalDb, imax: finalImax, rerelease: !!f.elements.rerelease.checked, hindiDub: !!(f.elements.hindiDub && f.elements.hindiDub.checked), rewatch: isRw, watchCount: isRw ? Math.max(2, allVs.length, parseInt(f.elements.watchCount.value, 10) || 2) : 1, note: f.elements.note.value.trim(), at: new Date().toISOString() });
 });
 document.addEventListener("input", (e) => {
   if (!e.target || e.target.id !== "theatre-q") return;
