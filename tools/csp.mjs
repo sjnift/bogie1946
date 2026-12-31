@@ -14,7 +14,7 @@ const policy = (hashes) => [
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'", // the fonts are the site's own (src/site/fonts)
   "img-src 'self' data: blob: https://image.tmdb.org https://wsrv.nl https://*.goatcounter.com", // wsrv.nl: TMDB's pictures where TMDB is blocked; GoatCounter: visit counts
-  "connect-src 'self' https://api.themoviedb.org https://www.omdbapi.com https://api.apify.com https://api.github.com",
+  "connect-src 'self' https://api.themoviedb.org https://www.omdbapi.com https://api.apify.com https://api.github.com https://script.google.com https://script.googleusercontent.com",
   "manifest-src 'self'",
   "worker-src 'self'",
   "base-uri 'none'",
