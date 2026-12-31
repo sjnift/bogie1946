@@ -357,7 +357,7 @@ const bkAdd = matchTheatreBooking(rec.title, rec.year);
 const addShowtimes = splitShowtimes(rec.showtime);
     if (!addShowtimes.length && bkAdd && bkAdd.s) addShowtimes.push(bkAdd.s);
     const hasPrice = !!rec.price || /rupees|ticket\s*price|₹/i.test(rec.note || "");
-    out.push({ editKey: rec.id, editId: rec.id, edited: true, added: true, f: matched, title: rec.title, releaseYear: rec.year, pos: nextPos, note: rec.note || "", dDate: "", dateLabel, year, venue, venues, city, cities, people, showtime: addshowtime: showtimes[0] || "", showtimes, price: rec.price || "", doubleBill: !!rec.doubleBill, imax: !!rec.imax, rerelease: !!rec.rerelease, origHindi: isHindiOriginal(matched), hindiDub: !isHindiOriginal(matched) && !!rec.hindiDub, rewatch: !!rec.rewatch || (+rec.watchCount > 1), watchCount: (!!rec.rewatch || (+rec.watchCount > 1)) ? Math.max(2, parseInt(rec.watchCount, 10) || 2) : 1, hasPrice });
+    out.push({ editKey: rec.id, editId: rec.id, edited: true, added: true, f: matched, title: rec.title, releaseYear: rec.year, pos: nextPos, note: rec.note || "", dDate: "", dateLabel, year, venue, venues, city, cities, people, showtime: addShowtimes[0] || "", showtimes: addShowtimes, price: rec.price || "", doubleBill: !!rec.doubleBill, imax: !!rec.imax, rerelease: !!rec.rerelease, origHindi: isHindiOriginal(matched), hindiDub: !isHindiOriginal(matched) && !!rec.hindiDub, rewatch: !!rec.rewatch || (+rec.watchCount > 1), watchCount: (!!rec.rewatch || (+rec.watchCount > 1)) ? Math.max(2, parseInt(rec.watchCount, 10) || 2) : 1, hasPrice });
   }
   for (const bk of THEATRE_BOOKINGS.slice().reverse()) {
     if (!bk.name || bk.alias || matchedBk.has(bk.t)) continue;
