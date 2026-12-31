@@ -44,7 +44,7 @@ function act(t) {
   else if (a === "search") openSearch();
   else if (a === "watchnext") push({ type: "watchnext", title: "Watch next" });
   else if (a === "foryou") push({ type: "foryou", title: "For you" });
-  else if (a === "log") openSheet(D.log()); // logging a film here (06u-log)
+  else if (a === "log") openSheet(D.log()); else if (a === "thlog") { state.insTab = "theatres"; if (typeof THEATRE !== "undefined") { THEATRE.tab = "archive"; THEATRE.open = null; THEATRE.edit = "__new__"; THEATRE.editDesc = false; THEATRE.selectMode = false; THEATRE.selected.clear(); } goTo("insights", { force: true, top: true }); }
   else if (a === "backup") downloadBackup(state.backupKeys);
   else if (a === "backup-keys") { state.backupKeys = !state.backupKeys; render(); }
   else if (a === "people") { Object.assign(state, { role: t.dataset.role || "c", peopleLimit: 50 }); goTo("people", { force: true, top: true }); }
