@@ -1262,8 +1262,9 @@ button.th-st-hcol { cursor: pointer; }
    .th-extra-venues.is-hide { display: none; }
    .th-evhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
    .th-evlist { display: grid; gap: 8px; }
-   .th-evrow { display: flex; gap: 6px; align-items: center; }
-   .th-evrow input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 13.5px; }
+   .th-evrow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: center; }
+    .th-evrow input[name="extraVenue"] { grid-column: 1 / -1; }
+   .th-evrow input, .th-evrow select { width: 100%; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 13px; }
 .th-st-people.is-10 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .th-ins-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
 .th-ins-card { text-align: left; display: flex; flex-direction: column; gap: 5px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); color: inherit; cursor: pointer; }
